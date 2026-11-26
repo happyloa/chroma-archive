@@ -20,11 +20,10 @@ describe.each(files)('%s', (file) => {
 
   it('符合 schema', () => {
     const result = YearContentSchema.safeParse(data);
-    if (!result.success) {
-      throw new Error(
-        result.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('\n'),
-      );
-    }
+    const problems = result.success
+      ? []
+      : result.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`);
+    expect(problems).toEqual([]);
   });
 
   it('設計發想的顏色引用都存在', () => {
