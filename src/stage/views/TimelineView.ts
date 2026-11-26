@@ -134,7 +134,15 @@ class TimelineView implements StageView {
     });
     this.scene.add(this.group);
 
-    // 字型載入後重畫色卡，避免用到後備字型
+    el.addEventListener('pointermove', this.onMove);
+    el.addEventListener('pointerleave', this.onLeave);
+    el.addEventListener('click', this.onClick);
+    document.addEventListener('keydown', this.onKey);
+    this.paper.set(cssColor('--color-paper', '#0e0e0e'));
+  }
+
+  /** 字型載入後重畫色卡，避免用到後備字型；建構完成後由 createTimelineView 呼叫一次 */
+  redrawWhenFontsReady(): void {
     void document.fonts.ready.then(() => {
       this.cards.forEach((card, i) => {
         card.material.map?.dispose();
@@ -142,12 +150,6 @@ class TimelineView implements StageView {
         card.material.needsUpdate = true;
       });
     });
-
-    el.addEventListener('pointermove', this.onMove);
-    el.addEventListener('pointerleave', this.onLeave);
-    el.addEventListener('click', this.onClick);
-    document.addEventListener('keydown', this.onKey);
-    this.paper.set(cssColor('--color-paper', '#0e0e0e'));
   }
 
   private pick(): number {
@@ -298,5 +300,7 @@ class TimelineView implements StageView {
 }
 
 export function createTimelineView(el: HTMLElement, ctx: StageContext): StageView {
-  return new TimelineView(el, ctx);
+  const view = new TimelineView(el, ctx);
+  view.redrawWhenFontsReady();
+  return view;
 }

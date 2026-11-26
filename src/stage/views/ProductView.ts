@@ -272,6 +272,10 @@ export class ProductView implements StageView {
 
     this.setRoom(this.state.room);
     this.setLight(this.state.light);
+  }
+
+  /** 載入目前選的產品模型；建構完成後由 createProductView 呼叫一次 */
+  load(): void {
     void this.setProduct(this.state.product, false);
   }
 
@@ -915,5 +919,7 @@ function accentFinish(finish: Finish): Finish {
 }
 
 export function createProductView(el: HTMLElement, ctx: StageContext): ProductView {
-  return new ProductView(el, ctx);
+  const view = new ProductView(el, ctx);
+  view.load();
+  return view;
 }

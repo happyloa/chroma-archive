@@ -52,7 +52,7 @@ export function encodeAse(groups: AseGroup[]): Uint8Array {
     blocks.push(block(0xc001, nameBytes(g.name)));
     for (const c of g.colors) {
       const hex = c.hex.replace('#', '');
-      const rgb = [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
+      const rgb = [0, 2, 4].map((i) => Number.parseInt(hex.slice(i, i + 2), 16) / 255);
       blocks.push(
         block(0x0001, [
           ...nameBytes(c.name),
