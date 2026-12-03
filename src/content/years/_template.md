@@ -24,7 +24,7 @@ materials:
     - { material: 材質, reason: 理由 }
     - { material: 材質, reason: 理由 }
     - { material: 材質, reason: 理由 }
-status: draft # 審稿完成改成 reviewed，頁面才會顯示設計發想
+status: draft # 審稿完成改成 reviewed（需有 3 個以上產品概念與 materials）；設計發想有填就會顯示
 ---
 
 300 到 500 字的色彩故事。自行撰寫，不要直接引用 Pantone 官方文案。

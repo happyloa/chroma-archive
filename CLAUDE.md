@@ -16,4 +16,4 @@
 
 ## 部署
 
-`npm run deploy` 建置並部署到正式環境；推到 `main` 也會跑 CI。推送與部署前都先向使用者確認。
+推到 `main` 由 Cloudflare Workers Builds 自動部署到正式環境，不等 CI。推送前在本機跑 lint、format:check、check、test、build，並先向使用者確認。不需要另外跑 `npm run deploy`。

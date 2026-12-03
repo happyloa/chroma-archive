@@ -16,7 +16,7 @@ Pantone 歷年年度代表色（2000 至今）的展示網站：色值、配色�
 npm install
 npm run dev          # http://localhost:4321
 npm run build
-npm run deploy       # 建置並部署到 Cloudflare Workers
+npm run deploy       # 手動部署（推到 main 會自動部署）
 ```
 
 ```bash
@@ -28,6 +28,10 @@ npm run test:visual  # 截圖比對，只在本機跑
 npm run size         # 打包大小（先 build）
 npm run lhci         # Lighthouse（先 build）
 ```
+
+## 部署
+
+推到 `main` 由 Cloudflare Workers Builds 自動部署到正式站，不等 CI 結果。推送前先在本機跑 lint、`format:check`、`check`、`test`、`build`。
 
 ## 原則
 
@@ -44,7 +48,8 @@ npm run lhci         # Lighthouse（先 build）
 
 1. `data/colors.json` 的 `years` 尾端加一筆。
 2. 複製 `src/content/years/_template.md` 成 `[year].md` 並填寫。
-3. `npm run build`，schema 檢查通過就能部署。
+3. 更新 `tests/e2e` 寫死的最新年份、年份數、顏色數與未公布年份，再用 `npm run test:visual -- --update-snapshots` 更新截圖基準。
+4. 本機檢查通過後推到 `main`。
 
 顏色引用：`2016-1` 是 2016 年第 2 個年度色（從 0 起算），也可以直接寫 `#E8DCCB`。
 
@@ -56,6 +61,6 @@ npm run lhci         # Lighthouse（先 build）
 
 - 內容審稿（目前都是 `status: draft`）；譯名定稿：2013 翡翠綠或祖母綠、2009 含羞草黃、2027 水色浪花。
 - 決定草稿年份要不要顯示設計發想（目前有就顯示）。
-- Cloudflare Workers Builds、自訂網域、Web Analytics。換網域時一起改 `astro.config.mjs` 的 `site` 和 `public/robots.txt`。
+- 自訂網域、Web Analytics。換網域時一起改 `astro.config.mjs` 的 `site` 和 `public/robots.txt`。
 - 實機測試（iPhone Safari 換頁、中階 Android 幀率）與 VoiceOver、NVDA。
 - 投稿 Awwwards。
