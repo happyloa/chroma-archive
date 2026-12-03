@@ -71,8 +71,11 @@ const { summary } = localizedContent(latest, lang);
         >
           {main!.name}
         </span>
+        {/* 英文名稱行高小於 1，q、p、y 這類下伸部會超出行框，間距跟著英文字級放大才不會貼住中文 */}
         {lang === 'zh-tw' && (
-          <span class="mt-3 block font-serif-tc text-title">{main!.nameZh}</span>
+          <span class="mt-[calc(var(--text-display)*0.25)] block font-serif-tc text-title">
+            {main!.nameZh}
+          </span>
         )}
       </h1>
 

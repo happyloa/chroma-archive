@@ -50,7 +50,8 @@ export function initReveal(root: ParentNode = document): void {
         stagger: english ? 0.06 : 0.035,
         delay: hero ? 0.2 : 0,
         scrollTrigger: hero ? undefined : { trigger: el, start: 'top 85%', once: true },
-        // 進場結束後才建立退場，起始值才會是進場後的位置；標題往上捲過畫面 35% 才開始淡出
+        // 進場結束後才建立退場，起始值才會是進場後的位置；標題往上捲過畫面 35% 才開始淡出。
+        // 一般年份的大年份一載入就在 35% 以上，clamp() 讓起點不早於頁面頂端，沒捲動前不會先淡掉一截
         onComplete: exit
           ? () =>
               context?.add(() => {
@@ -61,7 +62,7 @@ export function initReveal(root: ParentNode = document): void {
                   stagger: english ? 0.04 : 0.02,
                   scrollTrigger: {
                     trigger: el,
-                    start: 'top 35%',
+                    start: 'clamp(top 35%)',
                     end: 'bottom top',
                     scrub: true,
                   },
