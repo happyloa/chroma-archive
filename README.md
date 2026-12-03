@@ -59,7 +59,6 @@ npm run lhci         # Lighthouse（先 build）
 
 ## 待辦
 
-- 內容審稿（目前都是 `status: draft`）；譯名定稿：2013 翡翠綠或祖母綠、2009 含羞草黃、2027 水色浪花。
 - 決定草稿年份要不要顯示設計發想（目前有就顯示）。
 - 自訂網域、Web Analytics。換網域時一起改 `astro.config.mjs` 的 `site` 和 `public/robots.txt`。
 - 實機測試（iPhone Safari 換頁、中階 Android 幀率）與 VoiceOver、NVDA。
