@@ -1,6 +1,6 @@
 ---
 # 複製這個檔案為 YYYY.md，欄位定義見 src/content.config.ts，新增年度色的步驟見 README
-year: 2027
+year: 2028
 summary: 一句話描述這個顏色，120 字以內。
 keywords: [關鍵字一, 關鍵字二, 關鍵字三, 關鍵字四]
 concepts:
@@ -10,7 +10,7 @@ concepts:
     pitch: 一句話描述，80 字以內。
     audience: 目標使用者
     cmf:
-      primary: '2027-0' # YYYY-N 或 #RRGGBB
+      primary: '2028-0' # YYYY-N 或 #RRGGBB
       accent: '#E8DCCB'
       material: 主要材質
       finish: matte # matte | satin | gloss | metallic | velvet | translucent

@@ -5,7 +5,7 @@ test.use({ reducedMotion: 'reduce' });
 test('英文首頁使用英文介面與 lang="en"', async ({ page }) => {
   await page.goto('/en/');
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-  await expect(page.getByRole('link', { name: /See the 2026 color/ })).toBeVisible();
+  await expect(page.getByRole('link', { name: /See the 2027 color/ })).toBeVisible();
   await expect(page.getByRole('navigation', { name: 'Main navigation' })).toBeVisible();
 });
 

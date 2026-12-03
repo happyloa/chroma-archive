@@ -37,10 +37,10 @@ test.describe('減少動態效果', () => {
     const items = JSON.parse((await timeline.getAttribute('data-items')) ?? '[]') as {
       hexes: string[];
     }[];
-    expect(items).toHaveLength(27);
-    expect(items.flatMap((i) => i.hexes)).toHaveLength(29);
+    expect(items).toHaveLength(28);
+    expect(items.flatMap((i) => i.hexes)).toHaveLength(30);
     // 鍵盤與螢幕閱讀器改用下方的色票格
-    await expect(page.locator('section[aria-label="全部年度色"] li a')).toHaveCount(27);
+    await expect(page.locator('section[aria-label="全部年度色"] li a')).toHaveCount(28);
   });
 
   test('色彩空間表格可依欄位排序並更新 aria-sort', async ({ page }) => {
@@ -52,7 +52,7 @@ test.describe('減少動態效果', () => {
     // 年份再點一次變成由新到舊
     await page.locator('[data-sort-key="year"]').click();
     await expect(yearHeader).toHaveAttribute('aria-sort', 'descending');
-    await expect(rows.first()).toHaveAttribute('data-year', '2026');
+    await expect(rows.first()).toHaveAttribute('data-year', '2027');
 
     // 依明度由暗到亮
     await page.locator('[data-sort-key="l"]').click();
@@ -331,7 +331,7 @@ test.describe('規格補做：下載、404、雙色、質感', () => {
   });
 
   test('404 頁顯示一個隨機年度色並連到那一年', async ({ page }) => {
-    await page.goto('/years/2027/');
+    await page.goto('/years/2028/');
     const year = await page.locator('[data-random-year]').textContent();
     expect(Number(year)).toBeGreaterThanOrEqual(2000);
     await expect(page.locator('[data-random-color] a')).toHaveAttribute('href', `/years/${year}/`);

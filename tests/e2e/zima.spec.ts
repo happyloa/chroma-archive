@@ -43,7 +43,7 @@ test.describe('隱藏頁', () => {
 
   test('色彩空間的表格沒有 Zima Blue，3D 資料裡有', async ({ page }) => {
     await page.goto('/space/');
-    await expect(page.locator('tbody tr')).toHaveCount(29);
+    await expect(page.locator('tbody tr')).toHaveCount(30);
     await expect(page.locator('tbody')).not.toContainText('Zima');
     const zima = JSON.parse(
       (await page.locator('[data-view="space"]').getAttribute('data-zima')) ?? '{}',

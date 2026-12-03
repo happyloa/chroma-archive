@@ -5,17 +5,17 @@ test.use({ reducedMotion: 'reduce' });
 test('首頁顯示最新年度色並能進入年度頁', async ({ page }) => {
   await page.goto('/');
   const title = page.locator('#hero-title');
-  await expect(title).toContainText('2026');
-  await expect(title).toContainText('Cloud Dancer');
-  await page.getByRole('link', { name: /看 2026 年度色/ }).click();
-  await expect(page).toHaveURL(/\/years\/2026\/$/);
-  await expect(page.locator('h1')).toContainText('Cloud Dancer');
+  await expect(title).toContainText('2027');
+  await expect(title).toContainText('Aqua Splash');
+  await page.getByRole('link', { name: /看 2027 年度色/ }).click();
+  await expect(page).toHaveURL(/\/years\/2027\/$/);
+  await expect(page.locator('h1')).toContainText('Aqua Splash');
 });
 
-test('典藏頁列出全部 27 個年份', async ({ page }) => {
+test('典藏頁列出全部 28 個年份', async ({ page }) => {
   await page.goto('/archive/');
-  await expect(page.getByRole('navigation', { name: '年份' }).getByRole('link')).toHaveCount(27);
-  await expect(page.locator('section[aria-label="全部年度色"] li')).toHaveCount(27);
+  await expect(page.getByRole('navigation', { name: '年份' }).getByRole('link')).toHaveCount(28);
+  await expect(page.locator('section[aria-label="全部年度色"] li')).toHaveCount(28);
 });
 
 test('雙色年份顯示兩個顏色的色值', async ({ page }) => {
@@ -51,13 +51,13 @@ test('產品實驗室頁預設選取當年度色', async ({ page }) => {
   await expect(page.locator('input[name="p"]:checked')).toHaveValue('chair');
 });
 
-test('色彩空間表格列出全部 29 個顏色', async ({ page }) => {
+test('色彩空間表格列出全部 30 個顏色', async ({ page }) => {
   await page.goto('/space/');
-  await expect(page.locator('tbody tr')).toHaveCount(29);
+  await expect(page.locator('tbody tr')).toHaveCount(30);
 });
 
 test('未公布的年份顯示 404 頁', async ({ page }) => {
-  const res = await page.goto('/years/2027/');
+  const res = await page.goto('/years/2028/');
   expect(res?.status()).toBe(404);
   await expect(page.locator('h1')).toContainText('這個顏色不在色票裡');
 });

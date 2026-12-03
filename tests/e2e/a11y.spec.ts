@@ -9,6 +9,7 @@ const pages = [
   '/archive/',
   '/years/2025/',
   '/years/2026/',
+  '/years/2027/',
   '/years/2016/',
   '/years/2025/lab/',
   '/space/',
