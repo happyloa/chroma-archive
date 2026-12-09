@@ -64,6 +64,24 @@ export function pickInk(hex: string): { ink: typeof INK | typeof PAPER; needsPla
   return { ink, needsPlate: Math.max(onInk, onPaper) < MIN_CONTRAST };
 }
 
+/**
+ * 年度頁 Hero 與頁首的文字色（--coty-ink）。Hero 的文字直接放在年度色上、沒有底板，
+ * 所以 pickInk 說黑白都不夠（needsPlate）的顏色，改用純黑或純白，取對比較高的那個。
+ */
+export function heroInk(hex: string): string {
+  const { ink, needsPlate } = pickInk(hex);
+  if (!needsPlate) return ink;
+  return wcagContrast(hex, '#000000') >= wcagContrast(hex, '#FFFFFF') ? '#000000' : '#FFFFFF';
+}
+
+/**
+ * 靜態漸層（減少動態、沒有 WebGL、省流量模式）用來調亮或調暗年度色的顏色。
+ * 只往讓文字對比變大的方向調：深色文字往白、淺色文字往黑。
+ */
+export function heroShade(ink: string): '#FFFFFF' | '#000000' {
+  return wcagContrast(ink, '#FFFFFF') >= wcagContrast(ink, '#000000') ? '#FFFFFF' : '#000000';
+}
+
 export function buildPalettes(hex: string): Record<PaletteKind, string[]> {
   const { l, c, h } = toOklch(hex);
   // 白、灰這類無彩色轉色相不會有變化，配色改用最低彩度的淡色

@@ -114,12 +114,10 @@ const { summary } = localizedContent(latest, lang);
   {/* 歷年色帶 */}
   <section class="mt-section" aria-labelledby="spectrum-title">
     <div class="page-grid mb-8 items-baseline">
-      <h2
-        id="spectrum-title"
-        class="col-span-4 font-display text-headline md:col-span-8"
-        data-split
-      >
-        {t('home.spectrumTitle', { count: years.length })}
+      <h2 id="spectrum-title" class="col-span-4 font-display text-headline md:col-span-8">
+        <span class="block" data-split>
+          {t('home.spectrumTitle', { count: years.length })}
+        </span>
       </h2>
       <a
         href={localePath(lang, '/archive/')}

@@ -26,7 +26,8 @@ const Tag = href ? 'a' : 'div';
   data-cursor-color={entry.colors[0]!.hex}
   class:list={[
     'group block bg-chip p-[6%] pb-[5%] text-night shadow-[0_1px_2px_rgb(0_0_0/0.06),0_8px_24px_-12px_rgb(0_0_0/0.18)] transition-transform duration-500 ease-out-expo',
-    href && 'hover:-translate-y-1 focus-visible:-translate-y-1',
+    // 卡片是淺底深字，焦點框不能用 currentColor（深色，和頁面底色一樣）
+    href && 'hover:-translate-y-1 focus-visible:-translate-y-1 focus-visible:outline-ink',
     className,
   ]}
 >

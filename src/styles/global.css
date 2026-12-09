@@ -75,6 +75,7 @@
   :root {
     --coty: #f0eee9;
     --coty-ink: #0e0e0e;
+    --coty-shade: #fff;
     color-scheme: dark;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
@@ -176,15 +177,19 @@
   pointer-events: none;
 }
 
-/* 減少動態效果時主視覺不跑 shader，改成靜態漸層 */
+/*
+ * 減少動態效果時主視覺不跑 shader，改成靜態漸層。
+ * 兩端都往 --coty-shade 調（深色文字往白、淺色文字往黑，Base layout 依文字色決定），
+ * 這樣文字和背景的對比只會比純色底更大，不會掉到 4.5:1 以下。
+ */
 :root[data-motion='reduce'] [data-view='hero'],
 :root[data-webgl='off'] [data-view='hero'],
 :root[data-lite='on'] [data-view='hero'] {
   background-image: radial-gradient(
     120% 90% at 18% 12%,
-    color-mix(in oklab, var(--coty) 72%, white) 0%,
+    color-mix(in oklab, var(--coty) 72%, var(--coty-shade)) 0%,
     var(--coty) 48%,
-    color-mix(in oklab, var(--coty) 78%, black) 100%
+    color-mix(in oklab, var(--coty) 88%, var(--coty-shade)) 100%
   );
 }
 :root[data-motion='reduce'] [data-view='hero'][data-color2]:not([data-mode='cloud']),
@@ -286,6 +291,8 @@
   cursor: pointer;
 }
 .zima-button--solid {
+  /* 實心按鈕的文字色是 --zima，和面板底色相同，焦點框要用 --zima-ink 才看得到 */
+  outline-color: var(--zima-ink);
   border-color: var(--zima-ink);
   background: var(--zima-ink);
   color: var(--zima);

@@ -33,7 +33,10 @@ const choices = years.map((y) => ({
       </span>
     </p>
     <figure class="col-span-2 md:col-span-3" data-random-color={JSON.stringify(choices)}>
-      <a href={`/years/${latest.year}/`} class="group block bg-chip p-[5%] pb-[4%] text-night">
+      <a
+        href={`/years/${latest.year}/`}
+        class="group block bg-chip p-[5%] pb-[4%] text-night focus-visible:outline-ink"
+      >
         <span
           class="paper-fiber flex aspect-[5/4]"
           data-random-swatch

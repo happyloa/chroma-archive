@@ -44,10 +44,11 @@ const zh = key === 'zh';
       <h1
         id="zima-title"
         class="col-span-4 font-display text-mega font-light md:col-span-12"
-        data-split
         lang="en"
       >
-        {zima.name}
+        <span class="block" data-split>
+          {zima.name}
+        </span>
       </h1>
       <p
         class:list={[

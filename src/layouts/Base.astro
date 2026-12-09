@@ -10,7 +10,7 @@ import '@fontsource-variable/noto-sans-tc';
 import '../styles/global.css';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
-import { pickInk, scrollbarColors } from '../lib/color';
+import { heroInk, heroShade, scrollbarColors } from '../lib/color';
 import { getLatestYear } from '../lib/data';
 import { HTML_LANG, OG_LOCALE, getLang, localePath, stripLocale, useT } from '../i18n/ui';
 
@@ -55,7 +55,9 @@ const alternates = isNotFound
 
 // 沒指定顏色的頁面（關於、色彩空間等）用最新年度色
 const color = colorProp ?? (await getLatestYear()).colors[0]!.hex;
-const { ink } = pickInk(color);
+// Hero 的文字沒有底板，黑白都不夠對比的年份（2001、2012、2014）改用純黑或純白，靜態漸層只往讓對比變大的方向調色
+const ink = heroInk(color);
+const shade = heroShade(ink);
 // 捲軸：滑塊是這一頁的年度色，軌道是互補色相並調整明度，對比至少 3:1（首頁等總覽頁用最新年度色）
 const { track: scrollTrack } = scrollbarColors(color);
 const separator = lang === 'en' ? ' | ' : '｜';
@@ -64,7 +66,7 @@ const fullTitle = title === 'Chroma Archive' ? title : `${title}${separator}Chro
 
 <html
   lang={HTML_LANG[lang]}
-  style={`--coty: ${color}; --coty-ink: ${ink}; --scroll-thumb: ${color}; --scroll-track: ${scrollTrack}`}
+  style={`--coty: ${color}; --coty-ink: ${ink}; --coty-shade: ${shade}; --scroll-thumb: ${color}; --scroll-track: ${scrollTrack}`}
 >
   <head>
     <meta charset="utf-8" />
@@ -144,7 +146,7 @@ const fullTitle = title === 'Chroma Archive' ? title : `${title}${separator}Chro
     <div class="vt-ink" aria-hidden="true"></div>
     <a
       href="#content"
-      class="sr-only z-50 bg-ink px-4 py-2 text-paper focus:not-sr-only focus:fixed focus:top-4 focus:left-4"
+      class="sr-only z-50 bg-ink px-4 py-2 text-paper focus-visible:shadow-[0_0_0_3px_var(--color-night)] focus-visible:outline-ink focus:not-sr-only focus:fixed focus:top-4 focus:left-4"
     >
       {t('a11y.skip')}
     </a>

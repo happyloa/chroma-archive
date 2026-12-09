@@ -79,7 +79,7 @@ const { names, namesZh } = colorNames(entry);
       <p class="eyebrow col-span-2 md:col-span-6">
         Color of the Year
         {entry.announced && (
-          <span class="mt-1 block opacity-70">
+          <span class="mt-1 block">
             <time datetime={entry.announced}>
               {t('year.announced', { date: formatDate(lang, entry.announced) })}
             </time>
@@ -304,7 +304,7 @@ const { names, namesZh } = colorNames(entry);
       )}
       <a
         href={localePath(lang, `/years/${year}/lab/`)}
-        class="mt-12 inline-flex items-center gap-4 bg-ink px-6 py-4 text-paper transition-colors hover:bg-coty hover:text-coty-ink"
+        class="mt-12 inline-flex items-center gap-4 bg-ink px-6 py-4 text-paper transition-colors hover:bg-coty hover:text-coty-ink focus-visible:outline-ink"
       >
         <span class="eyebrow">{t('year.lab')}</span>
         <span aria-hidden="true">→</span>
