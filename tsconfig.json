@@ -1,8 +1,23 @@
 {
-  "extends": "astro/tsconfigs/strict",
+  // compilerOptions 抄自 astro/tsconfigs/strict。SonarQube Cloud 的自動分析不安裝套件，
+  // 用 extends 會讀不到。升級 Astro 大版本時，對照 node_modules/astro/tsconfigs/ 是否有變動。
   "include": [".astro/types.d.ts", "**/*"],
   "exclude": ["dist", "node_modules", ".wrangler"],
   "compilerOptions": {
+    "strict": true,
+    "target": "ESNext",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "allowImportingTsExtensions": true,
+    "resolveJsonModule": true,
+    "verbatimModuleSyntax": true,
+    "isolatedModules": true,
+    "noEmit": true,
+    "forceConsistentCasingInFileNames": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "allowJs": true,
+    "jsx": "preserve",
     "types": ["vite/client", "node"]
   }
 }
