@@ -1,3 +1,4 @@
+import { colorCount } from './archive-data';
 import { expect, test, type Page } from './fixtures';
 
 // 色彩空間的隱藏球、致敬動畫、隱藏頁
@@ -43,7 +44,7 @@ test.describe('隱藏頁', () => {
 
   test('色彩空間的表格沒有 Zima Blue，3D 資料裡有', async ({ page }) => {
     await page.goto('/space/');
-    await expect(page.locator('tbody tr')).toHaveCount(30);
+    await expect(page.locator('tbody tr')).toHaveCount(colorCount);
     await expect(page.locator('tbody')).not.toContainText('Zima');
     const zima = JSON.parse(
       (await page.locator('[data-view="space"]').getAttribute('data-zima')) ?? '{}',

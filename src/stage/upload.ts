@@ -1,5 +1,5 @@
 import { ct, listSeparator } from '../i18n/client';
-import { Group, Mesh, MeshStandardMaterial, type Object3D } from 'three';
+import { Group, LoadingManager, Mesh, MeshStandardMaterial, type Object3D } from 'three';
 
 /**
  * 使用者上傳的 3D 模型。檔案只在瀏覽器裡解析，不會上傳或儲存到伺服器。
@@ -33,10 +33,20 @@ export async function parseModelFile(file: File): Promise<Group> {
       import('three/examples/jsm/loaders/GLTFLoader.js'),
       import('three/examples/jsm/libs/meshopt_decoder.module.js'),
     ]);
-    const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+    // 僅限制使用者匯入的檔案，站內模型仍使用原本的載入器。
+    const manager = new LoadingManager();
+    let blocked = false;
+    manager.setURLModifier((url) => {
+      if (/^(data|blob):/i.test(url)) return url;
+      blocked = true;
+      throw new UploadError(ct('gltfFailed'));
+    });
+    const loader = new GLTFLoader(manager).setMeshoptDecoder(MeshoptDecoder);
     const data = ext === '.glb' ? await file.arrayBuffer() : await file.text();
     try {
       const gltf = await loader.parseAsync(data, '');
+      // GLTFLoader 允許部分貼圖讀取失敗，仍需拒絕有外部引用的檔案。
+      if (blocked) throw new UploadError(ct('gltfFailed'));
       root = gltf.scene;
     } catch (e) {
       const message = String((e as Error)?.message ?? e);

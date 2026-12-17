@@ -17,6 +17,7 @@ const frames = years.map((y) => [y.year, y.colors[0]!.hex]);
 
 <div
   id="preloader"
+  hidden
   class="fixed inset-0 z-[80] flex items-end justify-between bg-night px-gutter pb-gutter text-day transition-transform duration-700 ease-out-expo"
   aria-hidden="true"
   data-frames={JSON.stringify(frames)}
@@ -47,13 +48,15 @@ const frames = years.map((y) => [y.year, y.colors[0]!.hex]);
       el.remove();
       return;
     }
+    el.hidden = false;
     const frames = JSON.parse(el.dataset.frames || '[]');
     const yearEl = el.querySelector('[data-preloader-year]');
     const swatch = el.querySelector('[data-preloader-swatch]');
     const total = 1200;
     const start = performance.now();
     const tick = (now) => {
-      const t = Math.min(1, (now - start) / total);
+      if (!el.isConnected) return;
+      const t = Math.max(0, Math.min(1, (now - start) / total));
       // 先慢後快再慢，最後停在今年
       const eased = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
       const [year, hex] = frames[Math.min(frames.length - 1, Math.floor(eased * frames.length))];

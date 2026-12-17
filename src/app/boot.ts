@@ -22,18 +22,20 @@ initSortTable();
 let stage: Stage | null = null;
 let StageClass: typeof Stage | null = null;
 let pageLoads = 0;
+let mountToken = 0;
 
-async function applyPage(): Promise<void> {
-  pageLoads += 1;
-  const page = pageLoads;
-  initLab();
+async function mountStage(): Promise<void> {
+  const token = ++mountToken;
   // 不支援 WebGL 時不載入 three.js，頁面維持靜態版
   if (!webglAvailable) return;
   const canvas = document.getElementById('stage');
   const main = document.querySelector('main');
   if (!(canvas instanceof HTMLCanvasElement) || !main) return;
-  // 這一頁沒有 3D 視窗（例如 about、404），而且還沒建立過舞台：不必下載 three.js、建立 WebGL
-  if (!StageClass && !main.querySelector('[data-view]')) return;
+  // 靜態模式只載入互動視窗，例如產品實驗室。
+  const staticOnly = prefersReducedMotion() || document.documentElement.dataset.lite === 'on';
+  const selector = staticOnly ? '[data-view]:not([data-motion-only])' : '[data-view]';
+  const views = main.querySelectorAll<HTMLElement>(selector);
+  if (!views.length) return;
 
   // three.js 延遲載入，不算進首頁初始 JS 預算
   if (!StageClass) {
@@ -43,13 +45,14 @@ async function applyPage(): Promise<void> {
         ? requestIdleCallback(() => resolve(), { timeout: 1200 })
         : setTimeout(resolve, 300),
     );
+    if (token !== mountToken || !main.isConnected) return;
     StageClass = (await import('../stage/Stage')).Stage;
   }
-  // 等待期間已經換頁：新頁面的 applyPage 會處理，舊的 <main> 不再建立
-  if (page !== pageLoads || !main.isConnected) return;
+  // 等待期間已經換頁：新頁面的 mountStage 會處理，舊的 <main> 不再建立
+  if (token !== mountToken || !main.isConnected) return;
   stage = StageClass.get(canvas);
   stage.setReducedMotion(prefersReducedMotion());
-  await stage.mount(main);
+  stage.mount(views);
 }
 
 // Zima Blue 彩蛋：色彩空間的隱藏球發出這個事件，動畫程式第一次觸發時才載入
@@ -58,18 +61,26 @@ document.addEventListener('chroma:zima', () => {
 });
 
 document.addEventListener('astro:page-load', () => {
+  pageLoads += 1;
   initReveal();
-  void applyPage();
+  initLab();
+  void mountStage();
 });
 document.addEventListener('astro:before-swap', cleanupReveal);
 document.addEventListener('astro:before-swap', () => stage?.unmount());
 // 瀏覽中途切換動態偏好：重建這一頁的 3D 視窗，靜態替代內容與 3D 互換
 onMotionChange((reduced) => {
-  if (!stage) return;
-  const main = document.querySelector('main');
-  stage.unmount();
-  stage.setReducedMotion(reduced);
-  if (main) void stage.mount(main);
+  if (reduced) {
+    cleanupReveal();
+    document.getElementById('preloader')?.remove();
+  }
+  // 實驗室只有互動視窗，保留已匯入的模型、鏡頭和零件配色。
+  if (stage && document.getElementById('lab-viewport')) {
+    stage.setReducedMotion(reduced);
+    return;
+  }
+  stage?.unmount();
+  void mountStage();
 });
 
 declare global {

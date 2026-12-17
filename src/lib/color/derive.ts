@@ -3,7 +3,7 @@ import {
   differenceCiede2000,
   formatHex,
   hsl,
-  lab65,
+  lab as labD50,
   oklch,
   rgb,
   wcagContrast,
@@ -103,14 +103,15 @@ export function deriveColor(hexInput: string): DerivedColor {
   const hex = normalizeHex(hexInput);
   const r = rgb(hex);
   const s = hsl(hex);
-  const lab = lab65(hex);
+  // 色值會直接複製成 CSS lab()，白點依 CSS Color 4 採 D50。
+  const lab = labD50(hex);
   if (!r || !s || !lab) throw new Error(`無法解析顏色：${hex}`);
   const o = toOklch(hex);
 
   return {
     hex,
     rgb: [round(r.r * 255), round(r.g * 255), round(r.b * 255)],
-    hsl: [round(s.h ?? 0), round(s.s * 100), round(s.l * 100)],
+    hsl: [round(s.h ?? 0, 1), round(s.s * 100, 1), round(s.l * 100, 1)],
     oklch: { l: round(o.l, 3), c: round(o.c, 3), h: round(o.h, 1) },
     lab: { l: round(lab.l, 1), a: round(lab.a, 1), b: round(lab.b, 1) },
     ...pickInk(hex),

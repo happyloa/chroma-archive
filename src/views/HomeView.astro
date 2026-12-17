@@ -19,7 +19,7 @@ const { summary } = localizedContent(latest, lang);
 ---
 
 <Base
-  title="Chroma Archive"
+  title={t('home.title', { year: latest.year, name: main!.name })}
   description={t('home.description', { year: latest.year, name: main!.name, from })}
   scene="hero"
   headerTone={dark ? 'ink' : 'coty'}

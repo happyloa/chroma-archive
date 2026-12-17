@@ -48,13 +48,15 @@ const zh = {
   'copy.button': '複製',
   'copy.label': '複製 {label}',
 
+  'home.title': 'Pantone {year} 年度色 {name} 與歷年色票',
   'home.eyebrow': 'Pantone Color of the Year {year}',
-  'home.description': 'Pantone {year} 年度色 {name}，以及 {from} 年起歷年年度色與產品設計發想。',
+  'home.description':
+    '看 Pantone {year} 年度色 {name}，或從 {from} 年起逐年瀏覽色票、配色與產品設計發想。',
   'home.cta': '看 {year} 年度色',
   'home.introTitle': '關於年度色',
-  'home.introLead': 'Pantone 從 {from} 年開始，每年選一個顏色代表接下來的一年。',
+  'home.introLead': '從 {from} 年起，Pantone 每年都會選出年度代表色。',
   'home.introBody':
-    '這裡收錄 {from} 到 {to} 年共 {count} 個年度色，其中 2016 和 2021 年各選了兩色。每個顏色都附上色值、配色組合，以及適合的產品、材質與表面處理，給做提案的設計師參考。',
+    '{from} 到 {to} 年間，Pantone 共選出 {count} 個年度色，其中 2016 年和 2021 年各有兩色。做設計提案時，你可以查色值和配色，也可以看看這些顏色適合哪些產品、材質和表面處理。',
   'home.spectrumTitle': '{count} 年的顏色',
   'home.enterArchive': '進入典藏',
   'home.spectrumLabel': '歷年年度色',
@@ -76,9 +78,10 @@ const zh = {
   'year.storyPending': '完整的色彩故事還在撰寫中。',
   'year.palettes': '配色',
   'year.downloadAse': '下載 .ase 色票',
-  'year.downloadAseNote': '年度色與五組配色，可匯入 Illustrator、Photoshop、InDesign。',
+  'year.downloadAseNote':
+    '色票檔收錄當年的代表色，每色附五組配色。可匯入 Illustrator、Photoshop 和 InDesign。',
   'year.downloadCss': '下載 CSS 變數',
-  'notFound.random': '隨機一個年度色',
+  'notFound.random': '隨機看一個年度色',
   'year.ideas': '設計發想',
   'year.ideasPending':
     '這個顏色的產品概念與材質建議還在整理中。可以先到產品實驗室，把 {names} 套到 3D 產品上試試看。',
@@ -110,21 +113,21 @@ const zh = {
   'lab.metaTitle': '{year} {names} 產品實驗室',
   'lab.description': '把 Pantone {year} 年度色 {names} 套到 3D 產品上，切換材質、場景與燈光。',
   'lab.form': '產品實驗室設定',
-  'lab.scenes': '情境場景',
+  'lab.scenes': '場景',
   'lab.viewport': '{names} 套用在 3D 產品上的預覽，可拖曳旋轉、滾輪縮放',
   'lab.noWebgl': '3D 預覽需要支援 WebGL 的瀏覽器',
-  'lab.hint': '拖曳旋轉・滾輪縮放・點產品零件選擇要換色的部位',
+  'lab.hint': '拖曳旋轉・滾輪縮放・點選零件來調整顏色',
   'lab.cameras': '鏡頭角度',
   'lab.spin': '自動旋轉',
   'lab.product': '產品',
   'lab.myModel': '我的模型',
-  'lab.upload': '上傳自己的模型',
+  'lab.upload': '匯入自己的模型',
   'lab.uploadNote':
-    '支援 {formats}，{size} MB 以內。檔案只在你的瀏覽器裡讀取，不會上傳或儲存到伺服器，關掉頁面就消失。上傳後點模型的零件可以在主色、輔色之間切換。',
+    '支援 {formats}，檔案上限為 {size} MB。貼圖和其他資料須內嵌在同一個檔案裡。模型只在瀏覽器中開啟，不會上傳到伺服器。離開這一頁後需重新匯入。點選零件可切換主色與輔色。',
   'lab.finish': '表面處理',
   'lab.primary': '主色',
   'lab.accent': '輔色',
-  'lab.accentNone': '這個產品沒有獨立的輔色部位，換主色就會改變整件產品。',
+  'lab.accentNone': '這款產品只能調整主色。',
   'lab.light': '燈光',
   'lab.export': '匯出圖片',
 
@@ -157,7 +160,7 @@ const zh = {
   'space.description': '所有 Pantone 年度色在 OKLCH 色彩空間中的位置。',
   'space.title': '色彩空間',
   'space.lead':
-    'OKLCH 用明度（L）、彩度（C）、色相（H）描述顏色，數值的差距接近人眼感受到的差距。下表列出每個年度色的座標。',
+    'OKLCH 用明度（L）、彩度（C）和色相（H）描述顏色。點選表格欄名，就能按年份或各項數值比較年度色。',
   'space.tableLabel': '年度色 OKLCH 數值',
   'space.caption': '歷年年度色的 OKLCH 數值',
   'space.year': '年份',
@@ -175,7 +178,7 @@ const zh = {
   'about.title': '關於本站',
   'about.whatTitle': '這是什麼',
   'about.what':
-    'Chroma Archive 收錄 Pantone 從 {from} 到 {to} 年的年度代表色。每個顏色有色值、配色組合和產品設計參考，產品實驗室可以把顏色套到 3D 模型上，換材質、場景和燈光看效果。',
+    'Chroma Archive 收錄 Pantone 從 {from} 到 {to} 年的年度代表色。每個顏色都附有色值、配色和產品設計發想。想看實際效果，可以到產品實驗室替 3D 模型換色，試試不同的材質、場景和燈光。',
   'about.valuesTitle': '關於色值',
   'about.values1':
     '頁面上的 HEX、RGB、OKLCH 等數值都是螢幕近似值，不是 Pantone 的官方色彩標準。螢幕、印刷與實體材料呈現的顏色都會不同，正式打樣請以 Pantone 實體色票為準。',
@@ -239,15 +242,15 @@ const en: Record<UiKey, string> = {
   'copy.button': 'Copy',
   'copy.label': 'Copy {label}',
 
+  'home.title': 'Pantone Color of the Year {year} · {name}',
   'home.eyebrow': 'Pantone Color of the Year {year}',
   'home.description':
     'Pantone Color of the Year {year}, {name}, and every Color of the Year since {from}, with product design ideas.',
   'home.cta': 'See the {year} color',
   'home.introTitle': 'About Color of the Year',
-  'home.introLead':
-    'Since {from}, Pantone has picked one color each year to set the tone for the year ahead.',
+  'home.introLead': 'Pantone has been naming its Colors of the Year since {from}.',
   'home.introBody':
-    'This archive collects all {count} colors from {from} to {to}; 2016 and 2021 each had two. Every color comes with its values, palettes, and suggested products, materials and finishes for designers putting together a proposal.',
+    'The archive covers all {count} colors from {from} to {to}, including the pairs chosen in 2016 and 2021. For your next design proposal, you can look up color values and palettes or explore ideas for products, materials and finishes.',
   'home.spectrumTitle': '{count} years of color',
   'home.enterArchive': 'Open the archive',
   'home.spectrumLabel': 'Colors of the Year',
@@ -272,7 +275,7 @@ const en: Record<UiKey, string> = {
   'year.downloadCss': 'Download CSS variables',
   'notFound.random': 'A random Color of the Year',
   'year.downloadAseNote':
-    'The color and all five palettes, ready for Illustrator, Photoshop and InDesign.',
+    'The file includes five palettes for each Color of the Year, along with the original swatches. Import it into Illustrator, Photoshop or InDesign.',
   'year.ideas': 'Design ideas',
   'year.ideasPending':
     'Product concepts and material notes for this color are on the way. In the meantime, try {names} on 3D products in the lab.',
@@ -313,14 +316,13 @@ const en: Record<UiKey, string> = {
   'lab.spin': 'Auto-rotate',
   'lab.product': 'Product',
   'lab.myModel': 'My model',
-  'lab.upload': 'Upload your own model',
+  'lab.upload': 'Import your own model',
   'lab.uploadNote':
-    'Supports {formats}, up to {size} MB. The file is read in your browser only. It is never uploaded or stored on a server and is gone when you close the page. After uploading, click a part to switch it between the primary and accent color.',
+    'Supported formats include {formats}. Files can be up to {size} MB and must include all textures and other data. Your model stays in the browser and is never uploaded to a server. If you leave this page, you’ll need to import it again. Click a part to switch between the primary and accent colors.',
   'lab.finish': 'Finish',
   'lab.primary': 'Primary color',
   'lab.accent': 'Accent color',
-  'lab.accentNone':
-    'This product has no separate accent part; the primary color covers the whole product.',
+  'lab.accentNone': 'Only the primary color can be changed on this product.',
   'lab.light': 'Lighting',
   'lab.export': 'Export image',
 
@@ -353,7 +355,7 @@ const en: Record<UiKey, string> = {
   'space.description': 'Where every Pantone Color of the Year sits in the OKLCH color space.',
   'space.title': 'Color space',
   'space.lead':
-    'OKLCH describes a color by lightness (L), chroma (C) and hue (H), and its distances track what the eye perceives. The table lists the coordinates of every Color of the Year.',
+    'OKLCH describes colors by lightness (L), chroma (C) and hue (H). Select a column heading to compare colors by year, lightness, chroma or hue.',
   'space.tableLabel': 'OKLCH values of each Color of the Year',
   'space.caption': 'OKLCH values of every Color of the Year',
   'space.year': 'Year',
@@ -371,7 +373,7 @@ const en: Record<UiKey, string> = {
   'about.title': 'About this site',
   'about.whatTitle': 'What this is',
   'about.what':
-    'Chroma Archive collects every Pantone Color of the Year from {from} to {to}. Each color has its values, palettes and product design references, and the product lab lets you apply it to 3D models with different finishes, scenes and lighting.',
+    'Chroma Archive covers every Pantone Color of the Year from {from} to {to}. Each entry includes color values, palettes and product design ideas. In the product lab, you can try a color on a 3D model and see how it looks with different finishes, scenes and lighting.',
   'about.valuesTitle': 'About the color values',
   'about.values1':
     'HEX, RGB, OKLCH and the other values on this site are screen approximations, not Pantone’s official color standards. Screens, print and physical materials all render color differently; use a physical Pantone guide for production work.',

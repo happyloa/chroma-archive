@@ -4,7 +4,9 @@
     "path": [
       "dist/_astro/Base.astro_astro_type_script_index_0_lang.*.js",
       "dist/_astro/ClientRouter.astro_astro_type_script_index_0_lang.*.js",
-      "dist/_astro/page.*.js"
+      "dist/_astro/page.*.js",
+      "dist/_astro/client.*.js",
+      "dist/_astro/prefetch.*.js"
     ],
     "limit": "120 KB",
     "gzip": true
@@ -15,7 +17,7 @@
       "dist/_astro/Stage.*.js",
       "dist/_astro/three.core.*.js",
       "dist/_astro/ProductView.*.js",
-      "dist/_astro/environment.*.js",
+      "dist/_astro/OrbitControls.*.js",
       "dist/_astro/GLTFLoader.*.js",
       "dist/_astro/meshopt_decoder.module.*.js"
     ],

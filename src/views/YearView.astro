@@ -23,7 +23,7 @@ const zh = lang === 'zh-tw';
 const { year, colors, content } = entry;
 const [main] = colors;
 const { summary, keywords } = localizedContent(entry, lang);
-// 色彩故事目前只有中文
+// 中文故事來自 Markdown 內文，英文故事使用 en.story。
 const doc = zh ? await getEntry('years', String(year)) : undefined;
 const { Content } = doc ? await render(doc) : { Content: null };
 // 有設計發想就顯示；status 只記錄是否已經人工審稿
@@ -232,7 +232,7 @@ const { names, namesZh } = colorNames(entry);
                   data-light={concept.labPreset.light}
                   data-room="studio"
                   role="img"
-                  aria-label={`${concept.text.title}：${t(`product.${concept.labPreset.product}` as UiKey)}`}
+                  aria-label={`${concept.text.title}${zh ? '：' : ': '}${t(`product.${concept.labPreset.product}` as UiKey)}`}
                 >
                   <ProductFallback
                     product={concept.labPreset.product}

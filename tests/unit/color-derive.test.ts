@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { rgb } from 'culori';
+import { formatHex, rgb } from 'culori';
+import { years } from '../../data/colors.json';
 import {
   buildPalettes,
   deltaE,
@@ -20,10 +21,18 @@ describe('deriveColor', () => {
     const d = deriveColor('#a47864');
     expect(d.hex).toBe('#A47864');
     expect(d.rgb).toEqual([164, 120, 100]);
-    expect(d.hsl).toEqual([19, 26, 52]);
-    expect(d.lab).toEqual({ l: 54.3, a: 14.5, b: 17.7 });
+    expect(d.hsl).toEqual([18.7, 26, 51.8]);
+    expect(d.lab).toEqual({ l: 54.6, a: 15.8, b: 18.1 });
     expect(d.oklch.l).toBeCloseTo(0.6, 1);
     expect(d.isLight).toBe(false);
+  });
+
+  it('複製年度色的 CSS lab() 與 hsl() 後可還原原始 HEX', () => {
+    for (const { hex } of years.flatMap((year) => year.colors)) {
+      const { lab, hsl } = deriveColor(hex);
+      expect(formatHex(`lab(${lab.l} ${lab.a} ${lab.b})`)).toBe(hex.toLowerCase());
+      expect(formatHex(`hsl(${hsl[0]} ${hsl[1]}% ${hsl[2]}%)`)).toBe(hex.toLowerCase());
+    }
   });
 
   it('Cloud Dancer 觸發淺色年份規則，文字用深色', () => {

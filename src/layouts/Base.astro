@@ -91,6 +91,23 @@ const fullTitle = title === 'Chroma Archive' ? title : `${title}${separator}Chro
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="generator" content={Astro.generator} />
     <title>{fullTitle}</title>
+    <ClientRouter />
+  </head>
+  <body class="min-h-screen">
+    {/* 換頁轉場的墨水層：透明，只用來產生 view-transition 群組（global.css） */}
+    <div class="vt-ink" aria-hidden="true"></div>
+    <a
+      href="#content"
+      class="sr-only z-50 bg-ink px-4 py-2 text-paper focus-visible:shadow-[0_0_0_3px_var(--color-night)] focus-visible:outline-ink focus:not-sr-only focus:fixed focus:top-4 focus:left-4"
+    >
+      {t('a11y.skip')}
+    </a>
+    <canvas
+      id="stage"
+      class="pointer-events-none fixed inset-0 z-0 block h-screen w-screen"
+      transition:persist="stage"
+      aria-hidden="true"
+    ></canvas>
     {/* 首次繪製前決定動態偏好與 WebGL 可用性；換頁後 <html> 屬性會被換掉，所以在 after-swap 再套一次 */}
     <script is:inline>
       (() => {
@@ -103,7 +120,12 @@ const fullTitle = title === 'Chroma Archive' ? title : `${title}${separator}Chro
           if (window.__chromaWebgl === undefined) {
             window.__chromaLite = false;
             try {
-              const gl = document.createElement('canvas').getContext('webgl2');
+              const gl = document.getElementById('stage').getContext('webgl2', {
+                alpha: true,
+                antialias: true,
+                powerPreference: 'high-performance',
+                preserveDrawingBuffer: false,
+              });
               window.__chromaWebgl = !!gl;
               // 軟體算繪、省流量、記憶體很少：判定規則和 src/stage/quality.ts 的低畫質檔位一致
               const debug = gl && gl.getExtension('WEBGL_debug_renderer_info');
@@ -139,23 +161,6 @@ const fullTitle = title === 'Chroma Archive' ? title : `${title}${separator}Chro
         }
       })();
     </script>
-    <ClientRouter />
-  </head>
-  <body class="min-h-screen">
-    {/* 換頁轉場的墨水層：透明，只用來產生 view-transition 群組（global.css） */}
-    <div class="vt-ink" aria-hidden="true"></div>
-    <a
-      href="#content"
-      class="sr-only z-50 bg-ink px-4 py-2 text-paper focus-visible:shadow-[0_0_0_3px_var(--color-night)] focus-visible:outline-ink focus:not-sr-only focus:fixed focus:top-4 focus:left-4"
-    >
-      {t('a11y.skip')}
-    </a>
-    <canvas
-      id="stage"
-      class="pointer-events-none fixed inset-0 z-0 block h-screen w-screen"
-      transition:persist="stage"
-      aria-hidden="true"
-    ></canvas>
     <SiteHeader tone={headerTone} />
     <main id="content" class="relative z-10" data-scene={scene} data-color={color}>
       <slot />

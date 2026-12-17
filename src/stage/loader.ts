@@ -9,7 +9,7 @@ import type { Group } from 'three';
 const gltfCache = new Map<string, Promise<Group>>();
 let workersStarted = false;
 
-export function loadGLTF(url: string): Promise<Group> {
+export async function loadGLTF(url: string): Promise<Group> {
   let task = gltfCache.get(url);
   if (!task) {
     task = (async () => {
@@ -28,5 +28,5 @@ export function loadGLTF(url: string): Promise<Group> {
     gltfCache.set(url, task);
     task.catch(() => gltfCache.delete(url));
   }
-  return task.then((g) => g.clone(true));
+  return (await task).clone(true);
 }

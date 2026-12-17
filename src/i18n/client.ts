@@ -18,7 +18,7 @@ const zh = {
   unsupportedTypeUnknown: '不支援這種檔案，請使用 {formats}',
   tooLarge: '檔案超過 {size} MB 上限',
   draco: '不支援 Draco 壓縮的模型，請改用未壓縮或 Meshopt 壓縮的檔案',
-  gltfFailed: '無法讀取這個 glTF 檔。.gltf 必須把貼圖與 bin 內嵌在檔案裡，建議改用 .glb',
+  gltfFailed: '無法讀取這個 glTF 模型。請將貼圖和二進位資料內嵌在同一個檔案裡，建議匯出成 .glb。',
   noMesh: '檔案裡沒有可顯示的模型',
 };
 
@@ -42,7 +42,7 @@ const en: Record<ClientKey, string> = {
   tooLarge: 'The file is larger than the {size} MB limit',
   draco: 'Draco-compressed models aren’t supported. Use an uncompressed or Meshopt-compressed file',
   gltfFailed:
-    'Couldn’t read this glTF file. A .gltf must embed its textures and bin; a .glb is recommended',
+    'Couldn’t read this glTF model. Embed all textures and binary data in the same file. We recommend exporting as .glb.',
   noMesh: 'The file has no displayable model',
 };
 

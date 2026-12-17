@@ -3,8 +3,10 @@ import { gsap } from 'gsap';
 import {
   BufferGeometry,
   Color,
+  DirectionalLight,
   Float32BufferAttribute,
   Group,
+  HemisphereLight,
   LineBasicMaterial,
   LineLoop,
   Mesh,
@@ -17,7 +19,6 @@ import {
   Vector3,
 } from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import { getEnvironment } from '../environment';
 import type { StageContext, StageView } from '../types';
 
 /**
@@ -108,7 +109,11 @@ class SpaceView implements StageView {
     this.items = JSON.parse(el.dataset.items ?? '[]') as SpaceItem[];
     this.tooltip = el.querySelector<HTMLElement>('[data-space-tooltip]');
     this.zimaItem = el.dataset.zima ? (JSON.parse(el.dataset.zima) as ZimaItem) : null;
-    this.scene.environment = getEnvironment(ctx.renderer, 'studio');
+    // 色球只需要柔和的明暗和高光，不必像產品模型一樣先烘焙環境貼圖。
+    const key = new DirectionalLight(0xffffff, 2.1);
+    key.position.set(-3, 5, 4);
+    this.camera.add(key);
+    this.scene.add(this.camera, new HemisphereLight(0xffffff, 0xaaaaaa, 1.9));
 
     const n = this.items.length;
     this.items.forEach((item, i) => {

@@ -17,7 +17,7 @@ function detectWebGL(): boolean {
   }
 }
 
-export const webglAvailable = detectWebGL();
+export const webglAvailable = window.__chromaWebgl ?? detectWebGL();
 
 export function prefersReducedMotion(): boolean {
   return query.matches;

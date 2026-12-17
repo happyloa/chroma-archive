@@ -1,3 +1,4 @@
+import { latest } from './archive-data';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from './fixtures';
 
@@ -9,7 +10,7 @@ const pages = [
   '/archive/',
   '/years/2025/',
   '/years/2026/',
-  '/years/2027/',
+  `/years/${latest.year}/`,
   '/years/2016/',
   '/years/2025/lab/',
   '/space/',

@@ -48,14 +48,14 @@ npm run lhci         # Lighthouse（先 build）
 
 1. `data/colors.json` 的 `years` 尾端加一筆。
 2. 複製 `src/content/years/_template.md` 成 `[year].md` 並填寫。
-3. 更新 `tests/e2e` 寫死的最新年份、年份數、顏色數與未公布年份，再用 `npm run test:visual -- --update-snapshots` 更新截圖基準。
-4. 本機檢查通過後推到 `main`。
+3. 執行 `npm run test:e2e` 和 `npm run test:visual`。測試會從 `data/colors.json` 讀取最新年份和色數。確認截圖差異符合預期後，再用 `npm run test:visual -- --update-snapshots` 更新基準。
+4. 本機檢查通過並確認可以部署後，再推到 `main`。
 
 顏色引用：`2016-1` 是 2016 年第 2 個年度色（從 0 起算），也可以直接寫 `#E8DCCB`。
 
 ## 暫時無法升級的套件
 
-- TypeScript 停在 6.0：typescript-eslint 與 @astrojs/check 還不支援 7。
+- TypeScript 暫留 6.0.3。`typescript-eslint` 8.76.0 要求 TypeScript 低於 6.1，`@astrojs/check` 0.9.12 只支援 5 和 6。
 
 ## 待辦
 

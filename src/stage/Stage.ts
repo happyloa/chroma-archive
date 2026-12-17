@@ -30,7 +30,7 @@ export class Stage {
   private tier: Tier;
   private readonly views = new Map<HTMLElement, StageView>();
   private readonly visible = new Set<HTMLElement>();
-  private readonly seen = new WeakSet<HTMLElement>();
+  private readonly seen = new WeakSet<StageView>();
   private observer: IntersectionObserver | null = null;
   /** 還沒建立的視窗，捲近時才建立 */
   private lazy: IntersectionObserver | null = null;
@@ -42,13 +42,16 @@ export class Stage {
   private drawn = new Map<StageView, DOMRect>();
   /** canvas 尺寸改變、換頁等情況，下一格一定要重畫 */
   private forceDraw = true;
+  private resizePending = false;
+  private downgradePending = false;
+  private readonly stopTick: () => void;
   /** canvas 尺寸變化時更新 renderer，節流 100 毫秒 */
   private resizeTimer = 0;
   private readonly resizeObserver = new ResizeObserver(() => {
     if (this.resizeTimer) return;
     this.resizeTimer = window.setTimeout(() => {
       this.resizeTimer = 0;
-      this.resize();
+      this.resizePending = true;
     }, 100);
   });
   frames = 0;
@@ -84,10 +87,9 @@ export class Stage {
     this.tier = detectTier(this.renderer);
     this.applyTier();
 
-    this.resize();
     this.resizeObserver.observe(canvas);
     document.addEventListener('visibilitychange', this.onVisibility);
-    onTick(this.render);
+    this.stopTick = onTick(this.render);
   }
 
   get context(): StageContext {
@@ -108,11 +110,9 @@ export class Stage {
     for (const v of this.views.values()) v.setReducedMotion(reduced);
   }
 
-  /** 換頁後呼叫：為頁面上每個 [data-view] 建立 3D 視窗 */
-  async mount(root: ParentNode): Promise<void> {
+  /** 觀察這一頁需要繪製的視窗，捲近時才建立。 */
+  mount(els: NodeListOf<HTMLElement>): void {
     const token = ++this.mountToken;
-    const els = [...root.querySelectorAll<HTMLElement>('[data-view]')];
-    if (!els.length) return;
 
     this.observer = new IntersectionObserver(
       (entries) => {
@@ -120,9 +120,10 @@ export class Stage {
           const el = e.target as HTMLElement;
           if (e.isIntersecting) {
             this.visible.add(el);
-            if (!this.seen.has(el)) {
-              this.seen.add(el);
-              this.views.get(el)?.onFirstVisible?.();
+            const view = this.views.get(el);
+            if (view && !this.seen.has(view)) {
+              this.seen.add(view);
+              view.onFirstVisible?.();
             }
           } else this.visible.delete(el);
         }
@@ -141,11 +142,7 @@ export class Stage {
       },
       { rootMargin: '100% 0px' },
     );
-    // 只在完整動態效果時建立的視窗（主視覺、設計發想、時間軸、色彩空間），減少動態效果時保留靜態替代內容；
-    // 沒有 GPU 加速的裝置（<html data-lite>，進站時判定）也一樣
-    const lite = document.documentElement.dataset.lite === 'on';
     for (const el of els) {
-      if ((this.reducedMotion || lite) && el.hasAttribute('data-motion-only')) continue;
       if (!REGISTRY[el.dataset.view as ViewKind]) continue;
       this.lazy.observe(el);
     }
@@ -181,9 +178,13 @@ export class Stage {
       view.dispose();
       // 元素可能還在頁面上（例如中途切換動態偏好時重建），拿掉就緒標記，靜態替代內容才會回來
       delete el.dataset.stageReady;
+      delete el.dataset.stagePainted;
       el.removeAttribute('aria-busy');
     }
+    this.fps.reset();
+    this.downgradePending = false;
     this.views.clear();
+    this.drawn.clear();
     this.visible.clear();
     this.renderer.clear();
     this.forceDraw = true;
@@ -191,7 +192,7 @@ export class Stage {
 
   private applyTier(): void {
     const settings = TIERS[this.tier];
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, settings.maxDpr));
+    this.resizePending = true;
     this.renderer.shadowMap.enabled = settings.shadows;
     this.canvas.dataset.tier = this.tier;
   }
@@ -199,14 +200,21 @@ export class Stage {
   private downgrade(): void {
     const next = lowerTier(this.tier);
     if (next === this.tier) return;
-    this.tier = next;
-    this.applyTier();
-    this.resize();
+    // 改變像素比會清空 canvas，留到下一格繪製前再套用。
+    this.downgradePending = true;
   }
 
   private resize = (): void => {
     const { innerWidth: w, innerHeight: h } = window;
-    this.renderer.setSize(w, h, false);
+    const dpr = Math.min(window.devicePixelRatio, TIERS[this.tier].maxDpr);
+    this.resizePending = false;
+    if (
+      this.renderer.getPixelRatio() === dpr &&
+      this.canvas.width === Math.floor(w * dpr) &&
+      this.canvas.height === Math.floor(h * dpr)
+    )
+      return;
+    this.renderer.setDrawingBufferSize(w, h, dpr);
     this.forceDraw = true;
   };
 
@@ -226,6 +234,13 @@ export class Stage {
   private render = (time: number, delta: number): void => {
     if (!this.running) return;
     this.frames += 1;
+    if (this.downgradePending) {
+      this.downgradePending = false;
+      this.tier = lowerTier(this.tier);
+      this.applyTier();
+      this.forceDraw = true;
+    }
+    if (this.resizePending) this.resize();
     const r = this.renderer;
     const h = window.innerHeight;
 
@@ -276,6 +291,8 @@ export class Stage {
       }
       view.beforeRender?.(r);
       r.render(view.scene, view.camera);
+      // 視窗初始化後還得等可見性通知。第一格畫好才讓靜態背景退場。
+      if (!view.el.hasAttribute('data-stage-painted')) view.el.dataset.stagePainted = '';
       this.drawn.set(view, rect);
     }
     r.setScissorTest(false);
@@ -283,6 +300,7 @@ export class Stage {
   };
 
   private dispose(): void {
+    this.stopTick();
     this.unmount();
     this.resizeObserver.disconnect();
     window.clearTimeout(this.resizeTimer);

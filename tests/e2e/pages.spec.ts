@@ -1,3 +1,4 @@
+import { latest, yearCount, colorCount, unpublished } from './archive-data';
 import { expect, test } from './fixtures';
 
 test.use({ reducedMotion: 'reduce' });
@@ -5,17 +6,19 @@ test.use({ reducedMotion: 'reduce' });
 test('首頁顯示最新年度色並能進入年度頁', async ({ page }) => {
   await page.goto('/');
   const title = page.locator('#hero-title');
-  await expect(title).toContainText('2027');
-  await expect(title).toContainText('Aqua Splash');
-  await page.getByRole('link', { name: /看 2027 年度色/ }).click();
-  await expect(page).toHaveURL(/\/years\/2027\/$/);
-  await expect(page.locator('h1')).toContainText('Aqua Splash');
+  await expect(title).toContainText(String(latest.year));
+  await expect(title).toContainText(latest.colors[0]!.name);
+  await page.getByRole('link', { name: `看 ${latest.year} 年度色` }).click();
+  await expect(page).toHaveURL(`/years/${latest.year}/`);
+  await expect(page.locator('h1')).toContainText(latest.colors[0]!.name);
 });
 
-test('典藏頁列出全部 28 個年份', async ({ page }) => {
+test('典藏頁列出所有年份', async ({ page }) => {
   await page.goto('/archive/');
-  await expect(page.getByRole('navigation', { name: '年份' }).getByRole('link')).toHaveCount(28);
-  await expect(page.locator('section[aria-label="全部年度色"] li')).toHaveCount(28);
+  await expect(page.getByRole('navigation', { name: '年份' }).getByRole('link')).toHaveCount(
+    yearCount,
+  );
+  await expect(page.locator('section[aria-label="全部年度色"] li')).toHaveCount(yearCount);
 });
 
 test('雙色年份顯示兩個顏色的色值', async ({ page }) => {
@@ -51,19 +54,19 @@ test('產品實驗室頁預設選取當年度色', async ({ page }) => {
   await expect(page.locator('input[name="p"]:checked')).toHaveValue('chair');
 });
 
-test('色彩空間表格列出全部 30 個顏色', async ({ page }) => {
+test('色彩空間表格列出所有年度色', async ({ page }) => {
   await page.goto('/space/');
-  await expect(page.locator('tbody tr')).toHaveCount(30);
+  await expect(page.locator('tbody tr')).toHaveCount(colorCount);
 });
 
 test('未公布的年份顯示 404 頁', async ({ page }) => {
-  const res = await page.goto('/years/2028/');
+  const res = await page.goto(unpublished);
   expect(res?.status()).toBe(404);
   await expect(page.locator('h1')).toContainText('這個顏色不在色票裡');
 });
 
 test('404 頁的語言切換連到英文首頁，不輸出 canonical 與 hreflang', async ({ page }) => {
-  await page.goto('/years/2099/');
+  await page.goto(unpublished);
   await expect(page.locator('[data-lang-switch]')).toHaveAttribute('href', '/en/');
   await expect(page.locator('link[rel="canonical"]')).toHaveCount(0);
   await expect(page.locator('link[rel="alternate"]')).toHaveCount(0);
