@@ -44,3 +44,37 @@ test('腳本晚到時，已經出現的標題不會重新隱藏', async ({ page 
   ).toBeVisible();
   await expect(page.locator('#hero-title')).not.toHaveAttribute('data-hidden-again', '');
 });
+
+test('首頁不必等所有資源到齊才開始繪製，load 後也不會重建', async ({ page }) => {
+  const gate = Promise.withResolvers<void>();
+  await page.route('**/slow-image.svg', async (route) => {
+    await gate.promise;
+    await route.fulfill({
+      contentType: 'image/svg+xml',
+      body: '<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"/>',
+    });
+  });
+  await page.addInitScript(() => {
+    document.addEventListener('DOMContentLoaded', () => {
+      const image = new Image();
+      image.hidden = true;
+      image.src = '/slow-image.svg';
+      document.body.append(image);
+    });
+  });
+  try {
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    test.skip((await page.locator('html').getAttribute('data-webgl')) !== 'on', '需要 WebGL');
+    await expect(page.locator('[data-view="hero"]')).toHaveAttribute('data-stage-painted', '');
+    expect(await page.evaluate(() => document.readyState)).toBe('interactive');
+  } finally {
+    gate.resolve();
+  }
+  await page.waitForLoadState('load');
+  expect(await page.evaluate(() => window.__chroma?.())).toMatchObject({
+    pageLoads: 1,
+    stageInstances: 1,
+    views: 1,
+    tickerCallbacks: 1,
+  });
+});

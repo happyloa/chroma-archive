@@ -10,7 +10,7 @@ import { initTicker, tickerCallbackCount } from './ticker';
 
 /**
  * 瀏覽器端進入點。Astro 打包後的模組 script 在 ClientRouter 換頁時不會重新執行，
- * 所以這裡的初始化只跑一次；每次換頁的工作放在 astro:page-load。
+ * 全站共用的事件只註冊一次，每頁的視窗與動畫由 initPage 處理。
  */
 initMotion();
 initTicker();
@@ -74,12 +74,26 @@ document.addEventListener('chroma:zima', () => {
   void import('./zima').then((m) => m.openZimaReveal());
 });
 
-document.addEventListener('astro:page-load', () => {
+// 首次進站的 astro:page-load 會等到 window.load，字型慢時會連帶卡住 3D。
+// 同一個 main 只初始化一次，後續換頁則由 Astro 通知。
+let activeMain: HTMLElement | null = null;
+function initPage(): void {
+  const main = document.querySelector('main');
+  if (!main || main === activeMain) return;
+  activeMain = main;
   pageLoads += 1;
   initReveal();
   initLab();
   void mountStage();
-});
+}
+
+document.addEventListener('astro:page-load', initPage);
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initPage, { once: true });
+} else {
+  initPage();
+}
+
 document.addEventListener('astro:before-swap', cleanupReveal);
 document.addEventListener('astro:before-swap', () => stage?.unmount());
 // 瀏覽中途切換動態偏好：重建這一頁的 3D 視窗，靜態替代內容與 3D 互換
