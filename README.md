@@ -53,6 +53,12 @@ npm run lhci         # Lighthouse（先 build）
 
 顏色引用：`2016-1` 是 2016 年第 2 個年度色（從 0 起算），也可以直接寫 `#E8DCCB`。
 
+## 更新中文字型
+
+新增年度文章或改過中文文案後，先執行 `npm run build`，再用 `uv run scripts/subset-fonts.py` 更新 `src/fonts/`，最後重新建置。把更新過的字型和 CSS 一起提交。一般建置直接沿用這些檔案，不需要安裝 Python。
+
+腳本從 Google Fonts 下載指定版本的 Noto Sans TC 和 Noto Serif TC，檢查 SHA-256 後才取用。首頁、典藏和色彩空間共用一組字，其他頁面用到的字另外打包。原始授權放在 `public/fonts/`。
+
 ## 暫時無法升級的套件
 
 - TypeScript 暫留 6.0.3。`typescript-eslint` 8.76.0 要求 TypeScript 低於 6.1，`@astrojs/check` 0.9.12 只支援 5 和 6。

@@ -54,14 +54,19 @@ const frames = years.map((y) => [y.year, y.colors[0]!.hex]);
     const swatch = el.querySelector('[data-preloader-swatch]');
     const total = 1200;
     const start = performance.now();
+    let previous = -1;
     const tick = (now) => {
       if (!el.isConnected) return;
       const t = Math.max(0, Math.min(1, (now - start) / total));
       // 先慢後快再慢，最後停在今年
       const eased = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
-      const [year, hex] = frames[Math.min(frames.length - 1, Math.floor(eased * frames.length))];
-      yearEl.textContent = year;
-      swatch.style.background = hex;
+      const index = Math.min(frames.length - 1, Math.floor(eased * frames.length));
+      if (index !== previous) {
+        previous = index;
+        const [year, hex] = frames[index];
+        yearEl.textContent = year;
+        swatch.style.background = hex;
+      }
       if (t < 1) requestAnimationFrame(tick);
       else
         setTimeout(() => {

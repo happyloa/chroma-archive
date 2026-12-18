@@ -5,8 +5,7 @@ import '@fontsource-variable/fraunces/opsz.css';
 // 字型晚到的話，年份會先用備用字型畫出來，換上 Fraunces 時字變大，被算成新的 LCP
 import frauncesLatin from '@fontsource-variable/fraunces/files/fraunces-latin-opsz-normal.woff2?url';
 import '@fontsource-variable/inter';
-import '@fontsource-variable/noto-serif-tc';
-import '@fontsource-variable/noto-sans-tc';
+import '../fonts/noto.css';
 import '../styles/global.css';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
@@ -144,10 +143,10 @@ const fullTitle = title === 'Chroma Archive' ? title : `${title}${separator}Chro
           root.dataset.webgl = window.__chromaWebgl ? 'on' : 'off';
           // 裝飾性 3D（主視覺、設計發想、時間軸、色彩空間）改用靜態內容；只在進站時判定，之後不變
           root.dataset.lite = window.__chromaLite ? 'on' : 'off';
-          // 文字出場動畫設好前先隱藏；萬一腳本沒載入，2.5 秒後一定顯示
+          // 文字出場動畫設好前先隱藏；腳本晚到時，先讓訪客讀到內文
           if (root.dataset.motion === 'full') {
             root.classList.add('motion-pending');
-            setTimeout(() => root.classList.remove('motion-pending'), 2500);
+            setTimeout(() => root.classList.remove('motion-pending'), 900);
           }
         };
         apply();

@@ -1,6 +1,7 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 import tailwindcss from '@tailwindcss/vite';
+import preloadImports from './scripts/preload-imports.mjs';
 import sitemap from '@astrojs/sitemap';
 
 // https://astro.build/config
@@ -11,6 +12,7 @@ export default defineConfig({
   // 目前的正式網址；綁定自訂網域後改成新網址
   site: 'https://chroma-archive.piafyoyo06.workers.dev',
   integrations: [
+    preloadImports(),
     sitemap({
       i18n: { defaultLocale: 'zh-tw', locales: { 'zh-tw': 'zh-Hant-TW', en: 'en' } },
       // OG 圖與彩蛋頁不列入 sitemap

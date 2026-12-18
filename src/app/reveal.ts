@@ -18,6 +18,8 @@ const splits: SplitText[] = [];
 
 export function initReveal(root: ParentNode = document): void {
   cleanupReveal();
+  // 慢速連線下，靜態內容可能已經顯示，不再把讀到一半的文字藏起來。
+  const animateIn = document.documentElement.classList.contains('motion-pending');
   if (prefersReducedMotion()) {
     document.documentElement.classList.remove('motion-pending');
     return;
@@ -25,6 +27,7 @@ export function initReveal(root: ParentNode = document): void {
 
   context = gsap.context(() => {
     for (const el of root.querySelectorAll<HTMLElement>('[data-split]')) {
+      if (!animateIn && !el.hasAttribute('data-split-exit')) continue;
       const english = el.closest('[lang]')?.getAttribute('lang')?.startsWith('en') ?? false;
       // 拆開的字對螢幕閱讀器隱藏，旁邊放一份原文；span 不能用 aria-label，所以不用 SplitText 內建的處理
       const label = document.createElement('span');
@@ -42,6 +45,25 @@ export function initReveal(root: ParentNode = document): void {
       const targets = english ? split.words : split.chars;
       const hero = el.closest<HTMLElement>('[data-view="hero"]');
       const exit = el.hasAttribute('data-split-exit') && hero;
+      const attachExit = () => {
+        // clamp 讓退場起點不早於頁面頂端，避免標題一出現就被捲掉一截。
+        gsap.to(targets, {
+          yPercent: -100,
+          opacity: 0,
+          ease: 'none',
+          stagger: english ? 0.04 : 0.02,
+          scrollTrigger: {
+            trigger: el,
+            start: 'clamp(top 35%)',
+            end: 'bottom top',
+            scrub: true,
+          },
+        });
+      };
+      if (!animateIn) {
+        if (exit) attachExit();
+        continue;
+      }
       gsap.from(targets, {
         yPercent: 110,
         opacity: 0,
@@ -50,29 +72,13 @@ export function initReveal(root: ParentNode = document): void {
         stagger: english ? 0.06 : 0.035,
         delay: hero ? 0.2 : 0,
         scrollTrigger: hero ? undefined : { trigger: el, start: 'top 85%', once: true },
-        // 進場結束後才建立退場，起始值才會是進場後的位置；標題往上捲過畫面 35% 才開始淡出。
-        // 一般年份的大年份一載入就在 35% 以上，clamp() 讓起點不早於頁面頂端，沒捲動前不會先淡掉一截
-        onComplete: exit
-          ? () =>
-              context?.add(() => {
-                gsap.to(targets, {
-                  yPercent: -100,
-                  opacity: 0,
-                  ease: 'none',
-                  stagger: english ? 0.04 : 0.02,
-                  scrollTrigger: {
-                    trigger: el,
-                    start: 'clamp(top 35%)',
-                    end: 'bottom top',
-                    scrub: true,
-                  },
-                });
-              })
-          : undefined,
+        // 先讓文字回到原位，退場動畫才會讀到正確的起始位置。
+        onComplete: exit ? () => context?.add(attachExit) : undefined,
       });
     }
 
     for (const el of root.querySelectorAll<HTMLElement>('[data-reveal-up]')) {
+      if (!animateIn) continue;
       gsap.from(el, {
         y: 40,
         opacity: 0,

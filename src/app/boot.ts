@@ -46,7 +46,21 @@ async function mountStage(): Promise<void> {
         : setTimeout(resolve, 300),
     );
     if (token !== mountToken || !main.isConnected) return;
-    StageClass = (await import('../stage/Stage')).Stage;
+    // 首屏模組和 renderer 同時下載，不必等建立舞台、收到可見性通知後才開始。
+    const kind = views[0]?.dataset.view;
+    const [{ Stage }] = await Promise.all([
+      import('../stage/Stage'),
+      kind === 'hero'
+        ? import('../stage/views/HeroView')
+        : kind === 'space'
+          ? import('../stage/views/SpaceView')
+          : kind === 'timeline'
+            ? import('../stage/views/TimelineView')
+            : undefined,
+    ]);
+    StageClass = Stage;
+    // 把模組解析和 WebGL 初始化拆成兩個工作，讓瀏覽器先處理輸入和繪製。
+    await new Promise<void>((resolve) => setTimeout(resolve, 0));
   }
   // 等待期間已經換頁：新頁面的 mountStage 會處理，舊的 <main> 不再建立
   if (token !== mountToken || !main.isConnected) return;
