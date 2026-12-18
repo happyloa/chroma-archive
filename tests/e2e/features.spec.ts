@@ -352,6 +352,7 @@ test.describe('規格補做：下載、404、雙色、質感', () => {
 
 test('視窗縮放後 canvas 跟著更新尺寸', async ({ page }) => {
   await page.goto('/years/2025/');
+  await expect(page.locator('html')).toHaveAttribute('data-webgl', /^(on|off)$/);
   test.skip(!(await stageShown(page)), '沒有 WebGL 2');
   await expect.poll(() => views(page)).toBeGreaterThan(0);
   // 像素比依畫質檔位而定，所以用縮放前的比例推算
@@ -370,6 +371,7 @@ test.describe('沒有 GPU 加速的裝置', () => {
   test('軟體算繪時裝飾性 3D 改用靜態內容，產品實驗室照常是 3D', async ({ page, browserName }) => {
     test.skip(browserName !== 'chromium', '只確定無頭 Chromium 是軟體算繪');
     await page.goto('/years/2025/');
+    await expect(page.locator('html')).toHaveAttribute('data-webgl', /^(on|off)$/);
     test.skip(
       (await page.evaluate(() => document.documentElement.dataset.lite)) !== 'on',
       '這台機器的無頭 Chromium 有 GPU 加速',
@@ -422,6 +424,7 @@ test('Zima Blue 對話框打開時看得到自訂游標', async ({ page, browser
 
 test('瀏覽中途開啟減少動態效果，靜態替代內容會回來', async ({ page }) => {
   await page.goto('/years/2025/');
+  await expect(page.locator('html')).toHaveAttribute('data-webgl', /^(on|off)$/);
   test.skip(!(await stageShown(page)), '沒有 WebGL 2');
   const hero = page.locator('section[data-view="hero"]');
   await expect(hero).toHaveAttribute('data-stage-ready', '');

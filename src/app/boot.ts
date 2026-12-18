@@ -1,11 +1,12 @@
 import type { Stage } from '../stage/Stage';
+import { warmGraphics } from './graphics';
 import { initCopy } from './copy';
 import { initCursor } from './cursor';
 import { cleanupReveal, initReveal } from './reveal';
 import { initSortTable } from './sortTable';
 import { initTransitions } from './transitions';
 import { initLab } from './lab';
-import { initMotion, onMotionChange, prefersReducedMotion, webglAvailable } from './motion';
+import { initMotion, onMotionChange, prefersReducedMotion } from './motion';
 import { initTicker, tickerCallbackCount } from './ticker';
 
 /**
@@ -26,8 +27,6 @@ let mountToken = 0;
 
 async function mountStage(): Promise<void> {
   const token = ++mountToken;
-  // 不支援 WebGL 時不載入 three.js，頁面維持靜態版
-  if (!webglAvailable) return;
   const canvas = document.getElementById('stage');
   const main = document.querySelector('main');
   if (!(canvas instanceof HTMLCanvasElement) || !main) return;
@@ -36,6 +35,17 @@ async function mountStage(): Promise<void> {
   const selector = staticOnly ? '[data-view]:not([data-motion-only])' : '[data-view]';
   const views = main.querySelectorAll<HTMLElement>(selector);
   if (!views.length) return;
+
+  // 先讓瀏覽器畫出首屏，再建立可能同步等待 GPU 的 WebGL context。
+  if (window.__chromaWebgl === undefined && views[0]?.dataset.view === 'hero') {
+    await Promise.all([
+      warmGraphics(),
+      new Promise<void>((resolve) => requestAnimationFrame(() => setTimeout(resolve, 0))),
+    ]);
+    if (token !== mountToken || !main.isConnected) return;
+  }
+  if (!window.__chromaInitWebgl()) return;
+  if (window.__chromaLite && !main.querySelector('[data-view]:not([data-motion-only])')) return;
 
   // three.js 延遲載入，不算進首頁初始 JS 預算
   if (!StageClass) {
@@ -114,6 +124,7 @@ onMotionChange((reduced) => {
 declare global {
   interface Window {
     /** Base layout 的 inline script 在首次繪製前寫入的旗標 */
+    __chromaInitWebgl: () => boolean;
     __chromaWebgl?: boolean;
     __chromaLite?: boolean;
     __chromaForceFull?: boolean;

@@ -8,17 +8,6 @@ type Listener = (reduced: boolean) => void;
 const query = window.matchMedia('(prefers-reduced-motion: reduce)');
 const listeners = new Set<Listener>();
 
-function detectWebGL(): boolean {
-  try {
-    const canvas = document.createElement('canvas');
-    return !!canvas.getContext('webgl2');
-  } catch {
-    return false;
-  }
-}
-
-export const webglAvailable = window.__chromaWebgl ?? detectWebGL();
-
 export function prefersReducedMotion(): boolean {
   return query.matches;
 }
@@ -32,7 +21,6 @@ export function onMotionChange(listener: Listener): () => void {
 function apply(): void {
   const root = document.documentElement;
   root.dataset.motion = query.matches ? 'reduce' : 'full';
-  root.dataset.webgl = webglAvailable ? 'on' : 'off';
 }
 
 export function initMotion(): void {

@@ -102,7 +102,6 @@ export function initReveal(root: ParentNode = document): void {
   });
   // 動畫的初始狀態設好了，解除首次繪製時的隱藏
   document.documentElement.classList.remove('motion-pending');
-  ScrollTrigger.refresh();
 }
 
 export function cleanupReveal(): void {

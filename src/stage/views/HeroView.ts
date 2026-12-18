@@ -128,6 +128,7 @@ class HeroView implements StageView {
   private readonly material: ShaderMaterial;
   private readonly mouse = new Vector2(0.7, 0.6);
   private readonly target = new Vector2(0.7, 0.6);
+  private readonly preloader = document.getElementById('preloader');
   private strength = 0;
   private reducedMotion: boolean;
   private time = 0;
@@ -176,6 +177,11 @@ class HeroView implements StageView {
 
   setReducedMotion(reduced: boolean): void {
     this.reducedMotion = reduced;
+  }
+
+  // 進場畫面完全蓋住主視覺時只畫第一格，開始滑開時恢復更新。
+  needsRender(): boolean {
+    return !this.preloader?.isConnected || !!this.preloader.style.transform;
   }
 
   update(_time: number, delta: number): void {

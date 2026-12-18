@@ -26,10 +26,10 @@ export function initTicker(): Lenis {
     for (const cb of callbacks) cb(time, deltaTime / 1000);
   });
   gsap.ticker.lagSmoothing(0);
-  // 換頁後內容高度改變，重新量測
+  // 首次載入由 ScrollTrigger 的 load 監聽器量測，站內換頁才需要手動更新。
   document.addEventListener('astro:page-load', () => {
     lenis?.resize();
-    ScrollTrigger.refresh();
+    if (window.__chromaNavigated) ScrollTrigger.refresh();
   });
 
   return lenis;

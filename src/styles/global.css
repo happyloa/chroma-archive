@@ -23,9 +23,12 @@
   --color-coty: var(--coty);
   --color-coty-ink: var(--coty-ink);
 
-  --font-display: 'Fraunces Variable', 'Noto Serif TC Variable', ui-serif, serif;
-  --font-serif-tc: 'Noto Serif TC Variable', ui-serif, serif;
-  --font-sans: 'Inter Variable', 'Noto Sans TC Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-display:
+    'Fraunces Variable', 'Noto Serif TC Variable', 'Noto Serif TC Extra', ui-serif, serif;
+  --font-serif-tc: 'Noto Serif TC Variable', 'Noto Serif TC Extra', ui-serif, serif;
+  --font-sans:
+    'Inter Variable', 'Noto Sans TC Variable', 'Noto Sans TC Extra', ui-sans-serif, system-ui,
+    sans-serif;
   --font-mono: ui-monospace, 'SFMono-Regular', 'Cascadia Mono', Menlo, monospace;
 
   /* 流體字級：手機到 1920 寬螢幕連續縮放 */
@@ -491,5 +494,22 @@
   }
   :root::view-transition-new(root) {
     animation: vt-fade-in 0.2s ease both !important;
+  }
+}
+
+/* 手機版的配色與產品依序往下排，先保留空間，接近視窗再排版。 */
+@media screen and (width < 48rem) {
+  main[data-scene='year'] section[aria-labelledby='palette-title'] {
+    content-visibility: auto;
+    contain-intrinsic-block-size: auto 82rem;
+  }
+
+  main[data-scene='year']:has([data-color2]) section[aria-labelledby='palette-title'] {
+    contain-intrinsic-block-size: auto 164rem;
+  }
+
+  main[data-scene='year'] section[aria-labelledby='ideas-title']:has([data-view='product']) {
+    content-visibility: auto;
+    contain-intrinsic-block-size: auto calc(108rem + 276vw);
   }
 }

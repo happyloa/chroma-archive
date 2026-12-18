@@ -64,6 +64,7 @@ test('首頁不必等所有資源到齊才開始繪製，load 後也不會重建
   });
   try {
     await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('html')).toHaveAttribute('data-webgl', /^(on|off)$/);
     test.skip((await page.locator('html').getAttribute('data-webgl')) !== 'on', '需要 WebGL');
     await expect(page.locator('[data-view="hero"]')).toHaveAttribute('data-stage-painted', '');
     expect(await page.evaluate(() => document.readyState)).toBe('interactive');
@@ -77,4 +78,52 @@ test('首頁不必等所有資源到齊才開始繪製，load 後也不會重建
     views: 1,
     tickerCallbacks: 1,
   });
+});
+
+test('跨年度換頁只下載對應的補充字型', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const fonts: string[] = [];
+  page.on('request', (request) => {
+    if (request.resourceType() === 'font') fonts.push(request.url());
+  });
+  await page.goto('/years/2025/');
+  await page.evaluate(() => document.fonts.ready);
+  expect(fonts.some((url) => url.includes('-tc-2024.'))).toBe(true);
+  await page.getByTestId('next-year').click();
+  await expect(page).toHaveURL(/\/years\/2026\/$/);
+  await expect(page.locator('[data-testid="next-year"]')).toHaveAttribute('href', '/years/2027/');
+  await page.evaluate(() => document.fonts.ready);
+  expect(fonts.some((url) => url.includes('-tc-2026.'))).toBe(true);
+  expect(fonts.filter((url) => url.includes('-tc-more.'))).toEqual([]);
+});
+
+test('瀏覽器不支援背景畫布時仍能顯示年度頁', async ({ page }) => {
+  await page.addInitScript(() =>
+    Object.defineProperty(window, 'OffscreenCanvas', { value: undefined }),
+  );
+  await page.goto('/years/2025/');
+  await expect(page.locator('html')).toHaveAttribute('data-webgl', /^(on|off)$/);
+  await expect(page.locator('#year-title')).toBeVisible();
+  if ((await page.locator('html').getAttribute('data-webgl')) === 'on') {
+    await expect(page.locator('[data-view="hero"]')).toHaveAttribute('data-stage-painted', '');
+  }
+});
+
+test('手機捲到年度頁下方時，配色和產品都能顯示', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/years/2016/');
+  const palette = page.locator('[aria-labelledby="palette-title"] figure').last();
+  // WebKit 的自動化捲動會忽略尚未排版的子元素，改用瀏覽器原生捲動。
+  await palette.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+  await expect(palette).toBeInViewport();
+  const product = page.locator('[data-view="product"]').first();
+  await product.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+  await expect(product).toBeInViewport();
+  await expect(page.locator('html')).toHaveAttribute('data-webgl', /^(on|off)$/);
+  if ((await page.locator('html').getAttribute('data-webgl')) === 'on') {
+    await expect(product).toHaveAttribute('data-stage-painted', '');
+  }
+  await page.getByTestId('next-year').click();
+  await expect(page).toHaveURL(/\/years\/2017\/$/);
+  await expect(page.locator('#year-title')).toBeInViewport();
 });
