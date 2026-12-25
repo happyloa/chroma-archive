@@ -12,13 +12,16 @@
     "gzip": true
   },
   {
-    "name": "three.js 與產品實驗室（延遲載入）",
+    "name": "three.js 與場景（延遲載入）",
     "path": [
       "dist/_astro/Stage.*.js",
       "dist/_astro/three.core.*.js",
-      "dist/_astro/ProductView.*.js",
+      "dist/_astro/*View.*.js",
+      "dist/_astro/upload.*.js",
       "dist/_astro/OrbitControls.*.js",
       "dist/_astro/GLTFLoader.*.js",
+      "dist/_astro/OBJLoader.*.js",
+      "dist/_astro/STLLoader.*.js",
       "dist/_astro/meshopt_decoder.module.*.js"
     ],
     "limit": "250 KB",

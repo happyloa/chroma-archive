@@ -24,8 +24,8 @@ for (const [name, path] of pages) {
     await page.evaluate(() => document.fonts.ready);
     await expect(page).toHaveScreenshot(`${name}.png`, {
       fullPage: true,
-      // WebGL canvas 不列入比對
-      mask: [page.locator('#stage')],
+      // 減少動態效果時只有實驗室會畫 WebGL。不能遮 #stage：它蓋滿整個視窗，首屏會完全沒比對到
+      mask: [page.locator('#lab-viewport')],
       maxDiffPixelRatio: 0.01,
     });
   });
