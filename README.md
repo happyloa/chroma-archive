@@ -61,7 +61,7 @@ npm run lhci         # Lighthouse（先 build）
 
 ## 暫時無法升級的套件
 
-- TypeScript 暫留 6.0.3。`typescript-eslint` 8.76.0 要求 TypeScript 低於 6.1，`@astrojs/check` 0.9.12 只支援 5 和 6。
+- TypeScript 暫留 6.0.3。`typescript-eslint` 8.77.0 要求 TypeScript 低於 6.1，`@astrojs/check` 0.9.12 只支援 5 和 6。
 
 ## 待辦
 
