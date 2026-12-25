@@ -100,6 +100,7 @@ class SpaceView implements StageView {
   private readonly zimaItem: ZimaItem | null;
   private readonly zima: Mesh<SphereGeometry, MeshStandardMaterial> | null = null;
   private hovered = -1;
+  private downAt: { x: number; y: number } | null = null;
   private reducedMotion: boolean;
   layout: SpaceLayout = 'space';
 
@@ -146,12 +147,14 @@ class SpaceView implements StageView {
     this.controls.enablePan = false;
     // 不攔截頁面捲動
     this.controls.enableZoom = false;
+    el.style.touchAction = 'pan-y';
     this.controls.autoRotate = !this.reducedMotion;
     this.controls.autoRotateSpeed = 0.6;
     this.controls.target.set(0, 0, 0);
 
     el.addEventListener('pointermove', this.onMove);
     el.addEventListener('pointerleave', this.onLeave);
+    el.addEventListener('pointerdown', this.onDown);
     el.addEventListener('click', this.onClick);
     document.addEventListener('click', this.onLayoutClick);
   }
@@ -211,12 +214,17 @@ class SpaceView implements StageView {
     return hit.object === this.zima ? ZIMA : (hit.object.userData.index as number);
   }
 
-  private onMove = (event: PointerEvent): void => {
+  private setPointer(event: MouseEvent): DOMRect {
     const rect = this.el.getBoundingClientRect();
     this.pointer.set(
       ((event.clientX - rect.left) / rect.width) * 2 - 1,
       -((event.clientY - rect.top) / rect.height) * 2 + 1,
     );
+    return rect;
+  }
+
+  private onMove = (event: PointerEvent): void => {
+    const rect = this.setPointer(event);
     this.hovered = this.pick();
     this.el.style.cursor = this.hovered >= 0 ? 'pointer' : '';
     const item = this.items[this.hovered];
@@ -238,7 +246,17 @@ class SpaceView implements StageView {
     if (this.tooltip) this.tooltip.hidden = true;
   };
 
-  private onClick = (): void => {
+  private onDown = (event: PointerEvent): void => {
+    this.downAt = { x: event.clientX, y: event.clientY };
+  };
+
+  private onClick = (event: MouseEvent): void => {
+    const down = this.downAt;
+    this.downAt = null;
+    // 拖曳旋轉後在球上放開不算點選
+    if (down && Math.hypot(event.clientX - down.x, event.clientY - down.y) > 5) return;
+    // 觸控時 click 之前會先觸發 pointerleave，要用 click 自己的座標
+    this.setPointer(event);
     const index = this.pick();
     if (index === ZIMA) {
       document.dispatchEvent(new CustomEvent('chroma:zima'));
@@ -274,6 +292,7 @@ class SpaceView implements StageView {
   dispose(): void {
     this.el.removeEventListener('pointermove', this.onMove);
     this.el.removeEventListener('pointerleave', this.onLeave);
+    this.el.removeEventListener('pointerdown', this.onDown);
     this.el.removeEventListener('click', this.onClick);
     document.removeEventListener('click', this.onLayoutClick);
     this.controls.dispose();

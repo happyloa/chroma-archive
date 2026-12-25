@@ -79,6 +79,16 @@ async function mountStage(): Promise<void> {
   stage.mount(views);
 }
 
+/** 3D 模組下載失敗（網路不穩、部署後舊檔案已移除）時改用靜態內容，不留下空白的 3D 區塊 */
+function startStage(): void {
+  const main = document.querySelector('main');
+  mountStage().catch((error: unknown) => {
+    console.error('3D 載入失敗，改用靜態內容', error);
+    // 已經換頁的話不影響新頁面
+    if (main?.isConnected) document.documentElement.dataset.webgl = 'off';
+  });
+}
+
 // Zima Blue 彩蛋：色彩空間的隱藏球發出這個事件，動畫程式第一次觸發時才載入
 document.addEventListener('chroma:zima', () => {
   void import('./zima').then((m) => m.openZimaReveal());
@@ -94,7 +104,7 @@ function initPage(): void {
   pageLoads += 1;
   initReveal();
   initLab();
-  void mountStage();
+  startStage();
 }
 
 document.addEventListener('astro:page-load', initPage);
@@ -118,7 +128,7 @@ onMotionChange((reduced) => {
     return;
   }
   stage?.unmount();
-  void mountStage();
+  startStage();
 });
 
 declare global {

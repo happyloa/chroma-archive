@@ -93,6 +93,9 @@ class TimelineView implements StageView {
   private smooth = 0;
   private velocity = 0;
   private hovered = -1;
+  /** 上次更新時決定畫面的數值；都沒變就不必重畫 */
+  private last = { smooth: -1, bend: 0, hovered: -1 };
+  private dirty = true;
   private reducedMotion: boolean;
 
   constructor(el: HTMLElement, ctx: StageContext) {
@@ -149,6 +152,7 @@ class TimelineView implements StageView {
         card.material.map = drawCard(this.items[i]!);
         card.material.needsUpdate = true;
       });
+      this.dirty = true;
     });
   }
 
@@ -158,12 +162,17 @@ class TimelineView implements StageView {
     return hit ? (hit.object.userData.index as number) : -1;
   }
 
-  private onMove = (event: PointerEvent): void => {
+  private setPointer(event: MouseEvent): DOMRect {
     const rect = this.el.getBoundingClientRect();
     this.pointer.set(
       ((event.clientX - rect.left) / rect.width) * 2 - 1,
       -((event.clientY - rect.top) / rect.height) * 2 + 1,
     );
+    return rect;
+  }
+
+  private onMove = (event: PointerEvent): void => {
+    this.setPointer(event);
     this.hovered = this.pick();
     this.el.style.cursor = this.hovered >= 0 ? 'pointer' : '';
   };
@@ -173,7 +182,9 @@ class TimelineView implements StageView {
     this.hovered = -1;
   };
 
-  private onClick = (): void => {
+  private onClick = (event: MouseEvent): void => {
+    // 觸控時 click 之前會先觸發 pointerleave，要用 click 自己的座標
+    this.setPointer(event);
     const i = this.pick();
     const item = this.items[i];
     if (!item) return;
@@ -250,6 +261,8 @@ class TimelineView implements StageView {
     // 慣性：鏡頭位置平滑追上捲動進度
     const k = this.reducedMotion ? 1 : Math.min(1, delta * 6);
     this.smooth += (this.progress - this.smooth) * k;
+    // 差距小到看不出來就直接到位，畫面才會真正靜止
+    if (Math.abs(this.progress - this.smooth) < 1e-5) this.smooth = this.progress;
 
     const t = this.smooth;
     const focus = t * (n - 1);
@@ -259,6 +272,11 @@ class TimelineView implements StageView {
     this.camera.lookAt(ahead.x * 0.8, ahead.y, ahead.z - 0.5);
 
     const bend = this.reducedMotion ? 0 : Math.max(-0.5, Math.min(0.5, this.velocity * 0.4));
+    const { last, hovered } = this;
+    if (last.smooth !== t || last.bend !== bend || last.hovered !== hovered) {
+      this.last = { smooth: t, bend, hovered };
+      this.dirty = true;
+    }
     this.cards.forEach((card, i) => {
       const d = Math.abs(i - focus);
       const near = Math.max(0, 1 - d);
@@ -281,9 +299,19 @@ class TimelineView implements StageView {
     this.clearColor.copy(this.paper).lerp(this.tint, 0.22);
   }
 
+  /** 捲動停下、沒有懸停變化時畫面是靜止的，不必每格重畫 */
+  needsRender(): boolean {
+    const changed = this.dirty;
+    this.dirty = false;
+    return changed;
+  }
+
   resize(width: number, height: number): void {
-    this.camera.aspect = width / height;
+    const aspect = width / height;
+    if (this.camera.aspect === aspect) return;
+    this.camera.aspect = aspect;
     this.camera.updateProjectionMatrix();
+    this.dirty = true;
   }
 
   dispose(): void {

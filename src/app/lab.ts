@@ -1,4 +1,5 @@
 import { ct } from '../i18n/client';
+import { prefersReducedMotion } from './motion';
 import type { ViewReadyDetail } from '../stage/types';
 import type {
   PickDetail,
@@ -110,7 +111,10 @@ function focusSlot(form: HTMLFormElement, slot: PickDetail['slot']): void {
   const input =
     fieldset.querySelector<HTMLInputElement>('input:checked') ?? fieldset.querySelector('input');
   input?.focus({ preventScroll: true });
-  fieldset.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  fieldset.scrollIntoView({
+    block: 'nearest',
+    behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+  });
   const announcer = document.getElementById('announcer');
   if (announcer) announcer.textContent = ct(slot === 'primary' ? 'pickedPrimary' : 'pickedAccent');
   window.setTimeout(() => delete fieldset.dataset.picked, 1600);
@@ -131,6 +135,11 @@ export function initLab(): void {
   let view: ProductView | null = null;
   applyParams(form);
   syncLangSwitch();
+  // 3D 視窗建立時會讀 data-*：先寫入網址指定的設定，才不會多下載預設的單椅和攝影棚 HDRI
+  const { product, finish, primary, accent, light, room } = readState(form);
+  Object.assign(viewport.dataset, { product, finish, primary, accent, light, room });
+  // 替代圖畫的是單椅，指定別的產品時不顯示
+  if (product !== 'chair') viewport.querySelector('svg[data-fallback]')?.remove();
 
   viewport.addEventListener('stage:view-ready', (event) => {
     view = (event as CustomEvent<ViewReadyDetail>).detail.view as ProductView;
@@ -165,6 +174,7 @@ export function initLab(): void {
   const upload = document.getElementById('lab-upload');
   const status = document.getElementById('lab-upload-status');
   const customOption = document.getElementById('lab-custom-option');
+  let uploadToken = 0;
   upload?.addEventListener('change', async () => {
     const file = (upload as HTMLInputElement).files?.[0];
     (upload as HTMLInputElement).value = '';
@@ -173,9 +183,16 @@ export function initLab(): void {
       return;
     }
     status.textContent = ct('reading', { name: file.name });
+    // 讀取期間又選了別的檔案，或已經離開這一頁，就丟掉這次的結果
+    const token = ++uploadToken;
+    const stale = () => token !== uploadToken || !form.isConnected;
     try {
-      const { parseModelFile } = await import('../stage/upload');
+      const { disposeGeometries, parseModelFile } = await import('../stage/upload');
       const root = await parseModelFile(file);
+      if (stale()) {
+        disposeGeometries(root);
+        return;
+      }
       view.setCustomModel(root);
       customOption.hidden = false;
       const name = customOption.querySelector('[data-custom-name]');
@@ -185,6 +202,7 @@ export function initLab(): void {
       writeParams(form);
       status.textContent = ct('loaded', { name: file.name });
     } catch (e) {
+      if (stale()) return;
       status.textContent = e instanceof Error ? e.message : ct('readFailed');
     }
   });

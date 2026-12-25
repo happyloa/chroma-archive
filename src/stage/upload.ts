@@ -74,7 +74,8 @@ export async function parseModelFile(file: File): Promise<Group> {
   group.add(root);
   let meshes = 0;
   group.traverse((o) => {
-    if (o instanceof Mesh) meshes += 1;
+    // 沒有三角形的 STL 也讀得進來，但什麼都看不到
+    if (o instanceof Mesh && o.geometry.getAttribute('position')?.count) meshes += 1;
   });
   if (!meshes) throw new UploadError(ct('noMesh'));
   group.updateMatrixWorld(true);

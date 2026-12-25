@@ -37,6 +37,8 @@ export class Stage {
   private running = true;
   private reducedMotion = false;
   private mountToken = 0;
+  /** WebGL context 剛還原，下一格要通知視窗並重畫 */
+  private contextRestored = false;
   private readonly fps = new FpsGuard(() => this.downgrade());
   /** 上一次繪製時各視窗的位置；位置變了（捲動、版面改變）就要重畫 */
   private drawn = new Map<StageView, DOMRect>();
@@ -88,6 +90,8 @@ export class Stage {
     this.applyTier();
 
     this.resizeObserver.observe(canvas);
+    // three.js 的監聽器在建構時已經註冊，會先重建自己的 GL 狀態
+    canvas.addEventListener('webglcontextrestored', this.onContextRestored);
     document.addEventListener('visibilitychange', this.onVisibility);
     this.stopTick = onTick(this.render);
   }
@@ -111,7 +115,7 @@ export class Stage {
   }
 
   /** 觀察這一頁需要繪製的視窗，捲近時才建立。 */
-  mount(els: NodeListOf<HTMLElement>): void {
+  mount(els: Iterable<HTMLElement>): void {
     const token = ++this.mountToken;
 
     this.observer = new IntersectionObserver(
@@ -137,7 +141,10 @@ export class Stage {
         for (const e of entries) {
           if (!e.isIntersecting) continue;
           this.lazy?.unobserve(e.target);
-          void this.create(e.target as HTMLElement, token);
+          this.create(e.target as HTMLElement, token).catch((error: unknown) => {
+            console.error('3D 視窗建立失敗，改用靜態內容', error);
+            if (token === this.mountToken) document.documentElement.dataset.webgl = 'off';
+          });
         }
       },
       { rootMargin: '100% 0px' },
@@ -205,7 +212,9 @@ export class Stage {
   }
 
   private resize = (): void => {
-    const { innerWidth: w, innerHeight: h } = window;
+    // 用 canvas 自己的尺寸，不用 window.innerHeight：手機網址列收合時後者會變，100vh 的 canvas 不會，
+    // 兩者不一致時 3D 會被拉伸，和頁面上的位置對不起來
+    const { clientWidth: w, clientHeight: h } = this.canvas;
     const dpr = Math.min(window.devicePixelRatio, TIERS[this.tier].maxDpr);
     this.resizePending = false;
     if (
@@ -224,6 +233,11 @@ export class Stage {
     this.forceDraw = true;
   };
 
+  /** three.js 會自己重新上傳幾何與貼圖；等所有監聽器都跑完，下一格再處理其餘的部分 */
+  private onContextRestored = (): void => {
+    this.contextRestored = true;
+  };
+
   /**
    * 每一格：先更新看得到的視窗，再決定要不要重畫。
    * 沒有任何變化時整格跳過，連清除都不做：WebGL canvas 這一格沒有被畫過，瀏覽器就繼續顯示上一格，
@@ -240,9 +254,14 @@ export class Stage {
       this.applyTier();
       this.forceDraw = true;
     }
+    if (this.contextRestored) {
+      this.contextRestored = false;
+      for (const view of this.views.values()) view.onContextRestored?.();
+      this.forceDraw = true;
+    }
     if (this.resizePending) this.resize();
     const r = this.renderer;
-    const h = window.innerHeight;
+    const h = this.canvas.clientHeight;
 
     const targets: { view: StageView; rect: DOMRect }[] = [];
     let dirty = this.forceDraw;
@@ -291,8 +310,9 @@ export class Stage {
       }
       view.beforeRender?.(r);
       r.render(view.scene, view.camera);
-      // 視窗初始化後還得等可見性通知。第一格畫好才讓靜態背景退場。
-      if (!view.el.hasAttribute('data-stage-painted')) view.el.dataset.stagePainted = '';
+      // 視窗初始化後還得等可見性通知。第一格畫好才讓靜態背景退場；模型還在下載時先留著替代圖。
+      if (!view.el.hasAttribute('data-stage-painted') && (view.isReady?.() ?? true))
+        view.el.dataset.stagePainted = '';
       this.drawn.set(view, rect);
     }
     r.setScissorTest(false);
@@ -305,6 +325,7 @@ export class Stage {
     this.resizeObserver.disconnect();
     window.clearTimeout(this.resizeTimer);
     document.removeEventListener('visibilitychange', this.onVisibility);
+    this.canvas.removeEventListener('webglcontextrestored', this.onContextRestored);
     this.renderer.toneMapping = NoToneMapping;
     this.renderer.dispose();
   }

@@ -34,6 +34,8 @@ export function initReveal(root: ParentNode = document): void {
       label.className = 'sr-only';
       label.dataset.splitLabel = '';
       label.textContent = el.textContent?.trim() ?? '';
+      // 原文標了語言的話替身也要標，螢幕閱讀器才會用對的語音
+      if (el.lang) label.lang = el.lang;
       el.before(label);
       el.setAttribute('aria-hidden', 'true');
       const split = new SplitText(el, {

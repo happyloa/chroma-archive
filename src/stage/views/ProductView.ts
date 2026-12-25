@@ -160,11 +160,27 @@ export class ProductView implements StageView {
   /** data-reveal：捲到畫面時才進場，數字是第幾個（用來錯開時間） */
   private readonly revealIndex: number | null;
   private revealed = false;
+  private seen = false;
   /** 下一格要重畫（狀態改變、載入完成、鏡頭移動） */
   private dirty = true;
 
+  isReady(): boolean {
+    return !!this.model;
+  }
+
+  onContextRestored(): void {
+    this.setLight(this.state.light);
+    this.dirty = true;
+  }
+
   onFirstVisible(): void {
-    if (this.revealIndex === null || this.revealed) return;
+    this.seen = true;
+    this.reveal();
+  }
+
+  /** 捲進畫面而且模型已經載入，才播放進場動畫 */
+  private reveal(): void {
+    if (this.revealIndex === null || this.revealed || !this.seen || !this.model) return;
     this.revealed = true;
     this.dirty = true;
     if (this.reducedMotion) {
@@ -261,6 +277,8 @@ export class ProductView implements StageView {
     // 小卡片在觸控裝置上不攔截垂直滑動，讓頁面可以正常捲動
     if (!this.interactive && window.matchMedia('(pointer: coarse)').matches) {
       this.controls.enabled = false;
+      // OrbitControls 建構時一律設成 none，停用後也不會還原
+      el.style.touchAction = 'auto';
     }
 
     if (this.interactive) {
@@ -426,6 +444,7 @@ export class ProductView implements StageView {
     const size = this.modelBox.getSize(new Vector3());
     this.shadow.scale.setScalar(Math.max(size.x, size.z) * 1.5);
     this.placeModel();
+    this.reveal();
 
     if (animate) {
       // 新模型由上方落下進場
@@ -811,11 +830,21 @@ export class ProductView implements StageView {
 
   /** 以離屏 render target 輸出正方形 PNG，不受視窗大小影響 */
   exportPNG(size: number, watermark: string): Promise<Blob> {
-    const camera = this.camera.clone();
+    const background = this.clearColor ?? new Color(backgroundFor(this.state.light));
+    // 沿用同一個鏡頭、只暫時改長寬比：three.js 會替每個鏡頭保留一份半透明材質用的 render target，
+    // 每次匯出都複製鏡頭的話，2048 見方的 render target 會一直累積
+    const { camera } = this;
+    const { aspect } = camera;
     camera.aspect = 1;
     camera.updateProjectionMatrix();
-    const background = this.clearColor ?? new Color(backgroundFor(this.state.light));
-    return this.encodePNG(this.rasterPixels(size, camera, background), size, watermark);
+    let pixels: Uint8Array;
+    try {
+      pixels = this.rasterPixels(size, camera, background);
+    } finally {
+      camera.aspect = aspect;
+      camera.updateProjectionMatrix();
+    }
+    return this.encodePNG(pixels, size, watermark);
   }
 
   /** 離屏算繪，回傳由下往上排列的像素 */
@@ -898,7 +927,8 @@ export class ProductView implements StageView {
     this.primaryMat.dispose();
     this.accentMat.dispose();
     this.shadow.material.dispose();
-    this.key.shadow.map?.dispose();
+    // 連同 VSM 模糊用的 render target 一起釋放
+    this.key.shadow.dispose();
     // 產品幾何與固定材質是共用快取，不在這裡釋放
   }
 }

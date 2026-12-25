@@ -22,6 +22,8 @@ export interface StageView {
    * 所有看得到的視窗都回報沒有變化、位置也沒變時，Stage 這一格完全不畫，canvas 保留上一格的內容。
    */
   needsRender?(): boolean;
+  /** 主要內容（例如需要下載的模型）是否已經可以顯示；沒有實作的視窗視為隨時可以 */
+  isReady?(): boolean;
   /** 每次 render 前呼叫，用來設定 tone mapping 曝光這類 renderer 層級的參數 */
   beforeRender?(renderer: WebGLRenderer): void;
   /**
@@ -29,6 +31,8 @@ export interface StageView {
    * 因為 three.js 算陰影時會關閉 scissor，scene.background 會蓋滿整個 canvas。
    */
   readonly clearColor: Color | null;
+  /** WebGL context 還原後呼叫：重新產生只存在 GPU 上的內容（例如烘好的環境光） */
+  onContextRestored?(): void;
   /** 元素第一次進入畫面時呼叫（例如播放進場動畫） */
   onFirstVisible?(): void;
   resize(width: number, height: number): void;

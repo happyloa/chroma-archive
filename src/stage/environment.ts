@@ -75,6 +75,10 @@ export function getEnvironment(renderer: WebGLRenderer, preset: LightPreset): Te
   if (!map) {
     map = new Map();
     cache.set(renderer, map);
+    // 烘好的貼圖只存在 GPU 上，WebGL context 還原後要重新產生
+    renderer.domElement.addEventListener('webglcontextrestored', () => cache.delete(renderer), {
+      once: true,
+    });
   }
   const hit = map.get(preset);
   if (hit) return hit;

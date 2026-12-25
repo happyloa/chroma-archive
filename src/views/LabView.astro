@@ -48,13 +48,7 @@ const accentChoices = [
     </h1>
   </section>
 
-  <form
-    id="lab-form"
-    class="page-grid gap-y-10"
-    aria-label={t('lab.form')}
-    data-year={year}
-    data-primary={main.hex}
-  >
+  <form id="lab-form" class="page-grid gap-y-10" aria-label={t('lab.form')}>
     <div class="col-span-4 space-y-4 md:col-span-8">
       <fieldset class="flex flex-wrap items-center gap-2">
         <legend class="sr-only">{t('lab.scenes')}</legend>
@@ -72,6 +66,7 @@ const accentChoices = [
         class="relative col-span-4 flex aspect-square cursor-grab items-center justify-center overflow-hidden bg-mist active:cursor-grabbing md:col-span-8 md:aspect-[4/3]"
         data-view="product"
         data-interactive
+        data-lenis-prevent-wheel
         data-product="chair"
         data-finish="matte"
         data-primary={main.hex}
@@ -83,7 +78,7 @@ const accentChoices = [
       >
         {/* 不支援 WebGL 時顯示的替代圖；3D 視窗就緒後隱藏 */}
         <ProductFallback product="chair" primary={main.hex} accent={accentDefault} class="w-2/5" />
-        <p class="absolute bottom-4 left-4 text-xs text-smoke" data-fallback>
+        <p class="absolute bottom-4 left-4 text-xs text-smoke" data-fallback data-no-webgl>
           {t('lab.noWebgl')}
         </p>
         <p
@@ -145,7 +140,7 @@ const accentChoices = [
               class="sr-only"
               aria-describedby="lab-upload-note"
             />
-            <span aria-hidden="true">＋</span> {t('lab.upload')}
+            <span aria-hidden="true">+</span> {t('lab.upload')}
           </label>
           <p id="lab-upload-note" class="mt-2 text-xs leading-relaxed text-smoke">
             {t('lab.uploadNote', {

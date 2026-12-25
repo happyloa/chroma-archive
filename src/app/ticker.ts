@@ -26,6 +26,8 @@ export function initTicker(): Lenis {
     for (const cb of callbacks) cb(time, deltaTime / 1000);
   });
   gsap.ticker.lagSmoothing(0);
+  // 換頁前停掉還沒跑完的平滑捲動，否則新頁面會被捲到上一頁的目標位置
+  document.addEventListener('astro:before-swap', () => lenis?.reset());
   // 首次載入由 ScrollTrigger 的 load 監聽器量測，站內換頁才需要手動更新。
   document.addEventListener('astro:page-load', () => {
     lenis?.resize();
