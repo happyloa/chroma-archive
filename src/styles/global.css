@@ -84,6 +84,12 @@
     text-rendering: optimizeLegibility;
   }
 
+  /* 英文頁不列中文字型：Inter 沒有的箭頭等符號用系統字型，不必為了一兩個字下載整包中文字型 */
+  :root[lang='en'] {
+    --font-display: 'Fraunces Variable', ui-serif, serif;
+    --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  }
+
   html,
   body {
     @apply bg-paper font-sans text-ink;
@@ -128,15 +134,15 @@
   [data-stage-painted] {
     background: transparent !important;
   }
-  [data-stage-painted] [data-fallback] {
+  [data-stage-painted] [data-fallback],
+  :root[data-webgl='on'] [data-no-webgl] {
     display: none;
   }
   [data-stage-painted] [data-ready-hint] {
     display: block;
   }
 
-  code,
-  .tabular {
+  code {
     font-variant-numeric: tabular-nums;
   }
 }
@@ -494,6 +500,15 @@
   }
   :root::view-transition-new(root) {
     animation: vt-fade-in 0.2s ease both !important;
+  }
+}
+
+/* 減少動態效果：懸停時的位移、展開直接到位 */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    transition-duration: 0s !important;
   }
 }
 

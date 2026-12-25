@@ -29,16 +29,3 @@ export function parseColorRef(ref: string, years: readonly YearColors[]): ColorR
   if (HEX_REF.test(ref)) return { kind: 'hex', hex: ref.toUpperCase() };
   throw new Error(`顏色引用 "${ref}" 格式錯誤，應為 YYYY-N 或 #RRGGBB`);
 }
-
-/** 解析失敗時回傳 null，給網址參數這類使用者輸入用 */
-export function tryParseColorRef(ref: string, years: readonly YearColors[]): ColorRef | null {
-  try {
-    return parseColorRef(ref, years);
-  } catch {
-    return null;
-  }
-}
-
-export function formatColorRef(ref: ColorRef): string {
-  return ref.kind === 'year' ? `${ref.year}-${ref.index}` : ref.hex;
-}

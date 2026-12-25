@@ -4,6 +4,12 @@
 /models/*
   Cache-Control: public, max-age=2592000
 
+/hdri/*
+  Cache-Control: public, max-age=2592000
+
+/textures/*
+  Cache-Control: public, max-age=2592000
+
 /*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin

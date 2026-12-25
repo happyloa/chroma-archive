@@ -49,15 +49,21 @@ def characters():
     all_chars = set()
     years = {}
     for page in DIST.rglob('*.html'):
+        path = page.relative_to(DIST)
+        if path.parts[0] == 'en':
+            # English pages do not use the Chinese fonts (see global.css).
+            continue
         text = Text()
         text.feed(page.read_text(encoding='utf-8'))
-        if page.relative_to(DIST).as_posix() in ('index.html', 'archive/index.html', 'space/index.html'):
+        if path.as_posix() in ('index.html', 'archive/index.html', 'space/index.html'):
             common.update(text.chars)
-        all_chars.update(text.chars)
         if page.parent.parent == DIST / 'years' and page.parent.name.isdigit():
             # Neighbouring years share a cache entry when browsing the archive.
             key = str(int(page.parent.name) // 2 * 2)
             years.setdefault(key, set()).update(text.chars)
+        else:
+            # Year pages have their own supplements, so "more" only covers the rest.
+            all_chars.update(text.chars)
     # Client-only notifications and lab controls.
     client = set(Path('src/i18n/client.ts').read_text(encoding='utf-8'))
     groups = {'common': common, 'more': (all_chars | client) - common}

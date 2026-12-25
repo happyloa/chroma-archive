@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatColorRef, parseColorRef, tryParseColorRef } from '../../src/lib/color';
+import { parseColorRef } from '../../src/lib/color';
 
 const years = [
   { year: 2016, colors: [{ hex: '#F7CAC9' }, { hex: '#92A8D1' }] },
@@ -27,15 +27,5 @@ describe('parseColorRef', () => {
     ['mocha', '格式錯誤'],
   ])('%s 拋出錯誤', (ref, message) => {
     expect(() => parseColorRef(ref, years)).toThrow(message);
-  });
-
-  it('tryParseColorRef 失敗時回傳 null', () => {
-    expect(tryParseColorRef('nope', years)).toBeNull();
-  });
-
-  it('formatColorRef 可還原', () => {
-    for (const ref of ['2016-0', '#E8DCCB']) {
-      expect(formatColorRef(parseColorRef(ref, years))).toBe(ref);
-    }
   });
 });

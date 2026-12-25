@@ -38,7 +38,7 @@ const zh = key === 'zh';
       <p class="eyebrow col-span-4 md:col-span-12">
         {t('zima.eyebrow')}
         <span aria-hidden="true"> · </span>
-        <span class="sr-only">，</span>
+        <span class="sr-only">{zh ? '，' : ', '}</span>
         {t('zima.notCoty')}
       </p>
       <h1
@@ -111,7 +111,7 @@ const zh = key === 'zh';
     <div class="col-span-4 max-w-[60ch] space-y-3 text-sm leading-relaxed md:col-span-7">
       <p>{zima.credit[key]}</p>
       <p class="text-smoke">
-        HEX：
+        {zh ? 'HEX：' : 'HEX: '}
         <a href={zima.hexSource} class="underline" target="_blank" rel="noopener noreferrer">
           hexcolorpedia<span class="sr-only">{t('nav.newTab')}</span>
         </a>
