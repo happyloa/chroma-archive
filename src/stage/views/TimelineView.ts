@@ -146,6 +146,8 @@ class TimelineView implements StageView {
 
   /** 字型載入後重畫色卡，避免用到後備字型；建構完成後由 createTimelineView 呼叫一次 */
   redrawWhenFontsReady(): void {
+    // 站內換頁時字型早就載好，建構時畫的就是最終版本
+    if (document.fonts.status === 'loaded') return;
     void document.fonts.ready.then(() => {
       this.cards.forEach((card, i) => {
         card.material.map?.dispose();

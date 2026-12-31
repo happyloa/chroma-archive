@@ -89,8 +89,10 @@ const fragmentShader = /* glsl */ `
         fbm(p * 0.7 + 1.6 * q + vec2(8.3, 2.8) - swirl * 2.0 + t * 0.05)
       );
       float f = fbm(p * 0.6 + 1.4 * r);
-      // 雙色年份：兩個顏色依另一層雜訊交融
-      vec3 base = mix(uColor, uColor2, uDual * smoothstep(-0.3, 0.3, fbm(p * 0.45 + r * 0.8 + t * 0.02)));
+      // 雙色年份：兩個顏色依另一層雜訊交融；單色年份不必多算這層
+      vec3 base = uColor;
+      if (uDual > 0.5)
+        base = mix(uColor, uColor2, smoothstep(-0.3, 0.3, fbm(p * 0.45 + r * 0.8 + t * 0.02)));
       // 以年度色為中心做深淺變化，保持接近原色，文字才讀得清楚
       vec3 light = mix(base, vec3(1.0), 0.22);
       vec3 dark = base * 0.78;
