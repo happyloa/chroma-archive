@@ -57,7 +57,7 @@ npm run lhci         # Lighthouse（先 build）
 
 新增年度文章或改過中文文案後，先執行 `npm run build`，再用 `uv run scripts/subset-fonts.py` 更新 `src/fonts/`，最後重新建置。把更新過的字型和 CSS 一起提交。一般建置直接沿用這些檔案，不需要安裝 Python。
 
-腳本從 Google Fonts 下載指定版本的 Noto Sans TC 和 Noto Serif TC，檢查 SHA-256 後才取用。首頁、典藏和色彩空間共用一組字，其他頁面用到的字另外打包。原始授權放在 `public/fonts/`。
+腳本從 Google Fonts 下載指定版本的 Noto Sans TC 和 Noto Serif TC，檢查 SHA-256 後才取用。首頁、典藏和色彩空間共用一組字，其他頁面用到的字另外打包。Noto Serif TC 只打包 400 一種字重，`font-light` 大標題用到的字另外做成 300 的小檔；中文襯線字要用其他字重時，先改腳本。原始授權放在 `public/fonts/`。
 
 ## 暫時無法升級的套件
 
