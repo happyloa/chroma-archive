@@ -61,7 +61,8 @@ npm run lhci         # Lighthouse（先 build）
 
 ## 暫時無法升級的套件
 
-- TypeScript 暫留 6.0.3。`typescript-eslint` 8.77.0 要求 TypeScript 低於 6.1，`@astrojs/check` 0.9.12 只支援 5 和 6。
+- TypeScript 暫留 6.0.3。`typescript-eslint` 8.79.0 要求 TypeScript 低於 6.1，`@astrojs/check` 0.9.12 只支援 5 和 6。
+- Fontsource 的四個字型套件暫留 5。`@fontsource/fraunces` 與 `@fontsource/inter` 6 不再附 `.woff`，產生 OG 圖的 satori 不支援 woff2；`@fontsource-variable/inter` 6 把 `→`、`↗` 等箭頭移到 104 KB 的 extra 字型檔，每一頁都會多下載。
 
 ## 待辦
 
