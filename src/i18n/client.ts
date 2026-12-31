@@ -46,7 +46,7 @@ const en: Record<ClientKey, string> = {
   noMesh: 'The file has no displayable model',
 };
 
-export function clientLang(): 'zh-tw' | 'en' {
+function clientLang(): 'zh-tw' | 'en' {
   return document.documentElement.lang.startsWith('en') ? 'en' : 'zh-tw';
 }
 

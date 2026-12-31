@@ -8,7 +8,7 @@ import { Group, LoadingManager, Mesh, MeshStandardMaterial, type Object3D } from
 export const ACCEPTED_EXTENSIONS = ['.glb', '.gltf', '.obj', '.stl'] as const;
 export const MAX_UPLOAD_BYTES = 50 * 1024 * 1024;
 
-export class UploadError extends Error {}
+class UploadError extends Error {}
 
 function extensionOf(name: string): string {
   const i = name.lastIndexOf('.');

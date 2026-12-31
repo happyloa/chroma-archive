@@ -1,9 +1,9 @@
 import { deltaE, deriveColor, parseColorRef, type DerivedColor } from './color';
 import { ColorsFileSchema, type ColorEntry, type YearContent } from './schema';
 
-export interface YearColor extends ColorEntry, DerivedColor {}
+interface YearColor extends ColorEntry, DerivedColor {}
 
-export interface Neighbor {
+interface Neighbor {
   year: number;
   hex: string;
   /** 與本年第一個顏色的 CIEDE2000 色差 */

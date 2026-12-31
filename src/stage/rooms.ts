@@ -35,7 +35,7 @@ export const REAL_HEIGHT: Record<ProductId, number> = {
   sneaker: 0.13,
 };
 
-export interface Placement {
+interface Placement {
   position: Vector3;
   rotationY: number;
 }

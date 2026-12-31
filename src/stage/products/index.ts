@@ -64,5 +64,5 @@ export async function loadProduct(id: ProductId, detail: number): Promise<Loaded
   return PROCEDURAL[id](detail);
 }
 
-export type { ProductId, ProductModel } from './shared';
+export type { ProductId } from './shared';
 export { applyFinish, createFinishMaterial, type Finish } from './materials';

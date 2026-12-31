@@ -2,8 +2,7 @@
  * 介面文字。繁體中文是預設語系，網址不加前綴；英文放在 /en/ 底下。
  * 頁面與元件用 useT(lang) 取字串，{name} 形式的佔位符會換成傳入的值。
  */
-export const LANGS = ['zh-tw', 'en'] as const;
-export type Lang = (typeof LANGS)[number];
+export type Lang = 'zh-tw' | 'en';
 
 export const HTML_LANG: Record<Lang, string> = { 'zh-tw': 'zh-Hant-TW', en: 'en' };
 export const OG_LOCALE: Record<Lang, string> = { 'zh-tw': 'zh_TW', en: 'en_US' };

@@ -14,11 +14,11 @@ export const INK = '#0E0E0E';
 export const PAPER = '#F4F2EE';
 
 /** OKLCH 明度超過這個值就套用淺色年份規則 */
-export const LIGHT_THRESHOLD = 0.85;
+const LIGHT_THRESHOLD = 0.85;
 /** WCAG AA 內文對比 */
 export const MIN_CONTRAST = 4.5;
 /** 彩度低於這個值視為無彩色，配色改用最低彩度產生 */
-export const ACHROMATIC_CHROMA = 0.02;
+const ACHROMATIC_CHROMA = 0.02;
 const HARMONY_MIN_CHROMA = 0.06;
 
 export type PaletteKind = 'complementary' | 'analogous' | 'triadic' | 'split' | 'mono';
@@ -52,7 +52,7 @@ export function toOklch(hex: string): Required<Oklch> {
 }
 
 /** 超出 sRGB 的顏色以降低彩度的方式拉回色域，輸出大寫 HEX */
-export function oklchToHex(l: number, c: number, h: number): string {
+function oklchToHex(l: number, c: number, h: number): string {
   const color = clampChroma({ mode: 'oklch', l, c, h: ((h % 360) + 360) % 360 }, 'oklch');
   return normalizeHex(formatHex(color));
 }

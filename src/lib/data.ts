@@ -21,4 +21,4 @@ export async function getLatestYear(): Promise<YearEntry> {
   return years[years.length - 1]!;
 }
 
-export type { YearEntry, YearColor } from './entries';
+export type { YearEntry } from './entries';

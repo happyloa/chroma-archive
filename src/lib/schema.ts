@@ -1,14 +1,14 @@
 import { z } from 'astro/zod';
 
 /** data/colors.json */
-export const ColorSchema = z.object({
+const ColorSchema = z.object({
   name: z.string().min(1),
   nameZh: z.string().min(1),
   code: z.string().regex(/^\d{2}-\d{4}$/, '色號格式應為 NN-NNNN'),
   hex: z.string().regex(/^#[0-9A-F]{6}$/, 'HEX 應為大寫 #RRGGBB'),
 });
 
-export const YearSchema = z.object({
+const YearSchema = z.object({
   year: z.number().int().min(2000),
   colors: z.array(ColorSchema).min(1).max(2),
   announced: z.iso.date().optional(),
@@ -25,7 +25,7 @@ export type ColorEntry = z.infer<typeof ColorSchema>;
 export const FINISHES = ['matte', 'satin', 'gloss', 'metallic', 'velvet', 'translucent'] as const;
 export const PRODUCTS = ['chair', 'headphones', 'vase', 'speaker', 'lamp', 'sneaker'] as const;
 export const LIGHTS = ['studio', 'daylight', 'night'] as const;
-export const CATEGORIES = [
+const CATEGORIES = [
   'furniture',
   'audio',
   'lighting',

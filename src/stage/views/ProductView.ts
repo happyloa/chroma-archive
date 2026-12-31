@@ -50,7 +50,7 @@ import type { StageContext, StageView } from '../types';
 import { disposeGeometries, releaseOriginalMaterials } from '../upload';
 
 export type ProductChoice = ProductId | 'custom';
-export type CameraPreset = 'hero' | 'front' | 'side' | 'top' | 'detail';
+type CameraPreset = 'hero' | 'front' | 'side' | 'top' | 'detail';
 export type PartSlot = 'primary' | 'accent';
 
 export interface ProductState {
@@ -117,11 +117,6 @@ function getShadowTexture(): CanvasTexture {
 
 const shadowGeometry = new PlaneGeometry(1, 1);
 
-/**
- * 3D 產品視窗。元素上的 data-* 決定初始狀態：
- * data-product、data-finish、data-primary、data-accent、data-light、data-room，
- * data-interactive 允許縮放與點選零件，data-transparent 不畫背景（疊在頁面底色上）。
- */
 /** 這一格已經忙超過 8 毫秒就等下一格再繼續 */
 let sliceStart = 0;
 async function yieldIfBusy(): Promise<void> {
@@ -132,6 +127,11 @@ async function yieldIfBusy(): Promise<void> {
   sliceStart = performance.now();
 }
 
+/**
+ * 3D 產品視窗。元素上的 data-* 決定初始狀態：
+ * data-product、data-finish、data-primary、data-accent、data-light、data-room，
+ * data-interactive 允許縮放與點選零件，data-transparent 不畫背景（疊在頁面底色上）。
+ */
 export class ProductView implements StageView {
   readonly scene = new Scene();
   readonly camera = new PerspectiveCamera(28, 1, 0.02, 60);
@@ -383,10 +383,6 @@ export class ProductView implements StageView {
     );
   }
 
-  /**
-   * glTF 模型的主色材質貼圖（灰階細節圖、法線、粗糙度）接到視窗自己的主色材質上；
-   * 程式產生的模型沒有貼圖，全部清空。金屬度貼圖不接，讓「金屬」表面處理維持有效。
-   */
   /** 用主色材質的複本套上新模型的貼圖，編譯新模型的 shader；回傳複本，呼叫端負責釋放 */
   private async precompile(model: LoadedProduct): Promise<MeshPhysicalMaterial> {
     const probe = this.primaryMat.clone();
@@ -399,6 +395,10 @@ export class ProductView implements StageView {
     return probe;
   }
 
+  /**
+   * glTF 模型的主色材質貼圖（灰階細節圖、法線、粗糙度）接到視窗自己的主色材質上；
+   * 程式產生的模型沒有貼圖，全部清空。金屬度貼圖不接，讓「金屬」表面處理維持有效。
+   */
   private bindPrimaryMaps(source?: MeshStandardMaterial, m = this.primaryMat): void {
     m.map = source?.map ?? null;
     m.normalMap = source?.normalMap ?? null;
