@@ -20,6 +20,13 @@ const names = colors.map((c) => c.name).join(' & ');
 
 const ROOMS = ['studio', 'living', 'bedroom', 'office'] as const;
 const CAMERAS = ['hero', 'front', 'side', 'top', 'detail'] as const;
+// 選項按鈕的樣式：膠囊、方塊、色點
+const pill =
+  'cursor-pointer rounded-full border border-ink/15 px-3.5 py-1.5 text-sm transition-colors hover:border-ink/40 has-checked:border-ink has-checked:bg-ink has-checked:text-paper has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ink';
+const box =
+  'cursor-pointer border border-ink/15 px-3 py-2 text-center text-sm has-checked:border-ink has-checked:bg-ink has-checked:text-paper has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ink';
+const dot =
+  'size-7 cursor-pointer rounded-full shadow-[inset_0_0_0_1px_rgb(0_0_0/0.12)] has-checked:ring-2 has-checked:ring-ink has-checked:ring-offset-2 has-checked:ring-offset-paper has-focus-visible:outline-2 has-focus-visible:outline-offset-[5px] has-focus-visible:outline-ink';
 const label = (prefix: string, value: string) => t(`${prefix}.${value}` as UiKey);
 
 // 輔色預設：雙色年份用第二色，否則用互補色
@@ -53,7 +60,7 @@ const accentChoices = [
       <fieldset class="flex flex-wrap items-center gap-2">
         <legend class="sr-only">{t('lab.scenes')}</legend>
         {ROOMS.map((r, i) => (
-          <label class="cursor-pointer rounded-full border border-ink/15 px-3.5 py-1.5 text-sm transition-colors hover:border-ink/40 has-checked:border-ink has-checked:bg-ink has-checked:text-paper has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ink">
+          <label class={pill}>
             <input type="radio" name="s" value={r} checked={i === 0} class="sr-only" />
             {label('room', r)}
           </label>
@@ -93,7 +100,7 @@ const accentChoices = [
         <fieldset class="flex flex-wrap items-center gap-2">
           <legend class="sr-only">{t('lab.cameras')}</legend>
           {CAMERAS.map((c, i) => (
-            <label class="cursor-pointer rounded-full border border-ink/15 px-3.5 py-1.5 text-sm transition-colors hover:border-ink/40 has-checked:border-ink has-checked:bg-ink has-checked:text-paper has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ink">
+            <label class={pill}>
               <input type="radio" name="cam" value={c} checked={i === 0} class="sr-only" />
               {label('camera', c)}
             </label>
@@ -156,7 +163,7 @@ const accentChoices = [
         <legend class="eyebrow mb-3 text-smoke">{t('lab.finish')}</legend>
         <div class="grid grid-cols-3 gap-2">
           {FINISHES.map((f, i) => (
-            <label class="cursor-pointer border border-ink/15 px-3 py-2 text-center text-sm has-checked:border-ink has-checked:bg-ink has-checked:text-paper has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ink">
+            <label class={box}>
               <input type="radio" name="f" value={f} checked={i === 0} class="sr-only" />
               {label('finish', f)}
             </label>
@@ -172,11 +179,7 @@ const accentChoices = [
         <div class="flex flex-wrap gap-2">
           {years.flatMap((y) =>
             y.colors.map((c, ci) => (
-              <label
-                class="size-7 cursor-pointer rounded-full shadow-[inset_0_0_0_1px_rgb(0_0_0/0.12)] has-checked:ring-2 has-checked:ring-ink has-checked:ring-offset-2 has-checked:ring-offset-paper has-focus-visible:outline-2 has-focus-visible:outline-offset-[5px] has-focus-visible:outline-ink"
-                style={`background:${c.hex}`}
-                title={`${y.year} ${c.name}`}
-              >
+              <label class={dot} style={`background:${c.hex}`} title={`${y.year} ${c.name}`}>
                 <input
                   type="radio"
                   name="c1"
@@ -205,11 +208,7 @@ const accentChoices = [
         </p>
         <div class="flex flex-wrap gap-2">
           {accentChoices.map((hex, i) => (
-            <label
-              class="size-7 cursor-pointer rounded-full shadow-[inset_0_0_0_1px_rgb(0_0_0/0.12)] has-checked:ring-2 has-checked:ring-ink has-checked:ring-offset-2 has-checked:ring-offset-paper has-focus-visible:outline-2 has-focus-visible:outline-offset-[5px] has-focus-visible:outline-ink"
-              style={`background:${hex}`}
-              title={hex}
-            >
+            <label class={dot} style={`background:${hex}`} title={hex}>
               <input type="radio" name="c2" value={hex} checked={i === 0} class="sr-only" />
               <span class="sr-only">{hex}</span>
             </label>
@@ -221,7 +220,7 @@ const accentChoices = [
         <legend class="eyebrow mb-3 text-smoke">{t('lab.light')}</legend>
         <div class="grid grid-cols-3 gap-2">
           {LIGHTS.map((l, i) => (
-            <label class="cursor-pointer border border-ink/15 px-3 py-2 text-center text-sm has-checked:border-ink has-checked:bg-ink has-checked:text-paper has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ink">
+            <label class={box}>
               <input type="radio" name="l" value={l} checked={i === 0} class="sr-only" />
               {label('light', l)}
             </label>

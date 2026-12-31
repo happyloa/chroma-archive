@@ -21,6 +21,15 @@ const spaceItems = rows.map((r) => ({
 }));
 // 彩蛋：一顆不列在表格裡的 Zima Blue 球
 const zimaItem = { hex: zima.hex, ...zima.color.oklch, label: t('space.hidden') };
+// 表頭：排序鍵對應資料列的 data-*，數值欄靠右
+const columns = [
+  { key: 'year', label: t('space.year') },
+  { key: 'name', label: t('space.color') },
+  { key: 'hex', label: 'HEX' },
+  { key: 'l', label: t('space.l'), right: true },
+  { key: 'c', label: t('space.c'), right: true },
+  { key: 'h', label: t('space.h'), right: true },
+];
 const layouts = [
   { id: 'space', label: t('space.layoutSpace') },
   { id: 'spiral', label: t('space.layoutSpiral') },
@@ -78,60 +87,21 @@ const layouts = [
         </caption>
         <thead class="eyebrow text-smoke">
           <tr class="border-b border-ink/15">
-            <th scope="col" class="py-3 pr-4 font-medium" aria-sort={'ascending'}>
-              <button
-                type="button"
-                data-sort-key="year"
-                class="cursor-pointer uppercase hover:text-ink"
+            {columns.map((c, i) => (
+              <th
+                scope="col"
+                class:list={['py-3 pr-4 font-medium', c.right && 'text-right']}
+                aria-sort={i === 0 ? 'ascending' : undefined}
               >
-                {t('space.year')}
-              </button>
-            </th>
-            <th scope="col" class="py-3 pr-4 font-medium" aria-sort={undefined}>
-              <button
-                type="button"
-                data-sort-key="name"
-                class="cursor-pointer uppercase hover:text-ink"
-              >
-                {t('space.color')}
-              </button>
-            </th>
-            <th scope="col" class="py-3 pr-4 font-medium" aria-sort={undefined}>
-              <button
-                type="button"
-                data-sort-key="hex"
-                class="cursor-pointer uppercase hover:text-ink"
-              >
-                HEX
-              </button>
-            </th>
-            <th scope="col" class="py-3 pr-4 font-medium text-right" aria-sort={undefined}>
-              <button
-                type="button"
-                data-sort-key="l"
-                class="cursor-pointer uppercase hover:text-ink"
-              >
-                {t('space.l')}
-              </button>
-            </th>
-            <th scope="col" class="py-3 pr-4 font-medium text-right" aria-sort={undefined}>
-              <button
-                type="button"
-                data-sort-key="c"
-                class="cursor-pointer uppercase hover:text-ink"
-              >
-                {t('space.c')}
-              </button>
-            </th>
-            <th scope="col" class="py-3 pr-4 font-medium text-right" aria-sort={undefined}>
-              <button
-                type="button"
-                data-sort-key="h"
-                class="cursor-pointer uppercase hover:text-ink"
-              >
-                {t('space.h')}
-              </button>
-            </th>
+                <button
+                  type="button"
+                  data-sort-key={c.key}
+                  class="cursor-pointer uppercase hover:text-ink"
+                >
+                  {c.label}
+                </button>
+              </th>
+            ))}
           </tr>
         </thead>
         <tbody class="divide-y divide-ink/10">

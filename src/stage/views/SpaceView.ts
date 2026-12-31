@@ -19,6 +19,7 @@ import {
   Vector3,
 } from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import { setPointer } from '../pointer';
 import type { StageContext, StageView } from '../types';
 
 /**
@@ -102,7 +103,6 @@ class SpaceView implements StageView {
   private hovered = -1;
   private downAt: { x: number; y: number } | null = null;
   private reducedMotion: boolean;
-  layout: SpaceLayout = 'space';
 
   constructor(el: HTMLElement, ctx: StageContext) {
     this.el = el;
@@ -165,8 +165,7 @@ class SpaceView implements StageView {
     return layoutPosition(layout, this.zimaItem!, n, n);
   }
 
-  setLayout(layout: SpaceLayout): void {
-    this.layout = layout;
+  private setLayout(layout: SpaceLayout): void {
     const n = this.items.length;
     const duration = this.reducedMotion ? 0 : 1.2;
     this.spheres.forEach((s, i) => {
@@ -214,17 +213,8 @@ class SpaceView implements StageView {
     return hit.object === this.zima ? ZIMA : (hit.object.userData.index as number);
   }
 
-  private setPointer(event: MouseEvent): DOMRect {
-    const rect = this.el.getBoundingClientRect();
-    this.pointer.set(
-      ((event.clientX - rect.left) / rect.width) * 2 - 1,
-      -((event.clientY - rect.top) / rect.height) * 2 + 1,
-    );
-    return rect;
-  }
-
   private onMove = (event: PointerEvent): void => {
-    const rect = this.setPointer(event);
+    const rect = setPointer(event, this.el, this.pointer);
     this.hovered = this.pick();
     this.el.style.cursor = this.hovered >= 0 ? 'pointer' : '';
     const item = this.items[this.hovered];
@@ -256,7 +246,7 @@ class SpaceView implements StageView {
     // 拖曳旋轉後在球上放開不算點選
     if (down && Math.hypot(event.clientX - down.x, event.clientY - down.y) > 5) return;
     // 觸控時 click 之前會先觸發 pointerleave，要用 click 自己的座標
-    this.setPointer(event);
+    setPointer(event, this.el, this.pointer);
     const index = this.pick();
     if (index === ZIMA) {
       document.dispatchEvent(new CustomEvent('chroma:zima'));

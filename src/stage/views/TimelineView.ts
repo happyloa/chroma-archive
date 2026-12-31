@@ -16,6 +16,7 @@ import {
 } from 'three';
 import { initTicker } from '../../app/ticker';
 import { morphIntoHero } from '../../app/transitions';
+import { setPointer } from '../pointer';
 import type { StageContext, StageView } from '../types';
 
 /**
@@ -164,17 +165,8 @@ class TimelineView implements StageView {
     return hit ? (hit.object.userData.index as number) : -1;
   }
 
-  private setPointer(event: MouseEvent): DOMRect {
-    const rect = this.el.getBoundingClientRect();
-    this.pointer.set(
-      ((event.clientX - rect.left) / rect.width) * 2 - 1,
-      -((event.clientY - rect.top) / rect.height) * 2 + 1,
-    );
-    return rect;
-  }
-
   private onMove = (event: PointerEvent): void => {
-    this.setPointer(event);
+    setPointer(event, this.el, this.pointer);
     this.hovered = this.pick();
     this.el.style.cursor = this.hovered >= 0 ? 'pointer' : '';
   };
@@ -186,7 +178,7 @@ class TimelineView implements StageView {
 
   private onClick = (event: MouseEvent): void => {
     // 觸控時 click 之前會先觸發 pointerleave，要用 click 自己的座標
-    this.setPointer(event);
+    setPointer(event, this.el, this.pointer);
     const i = this.pick();
     const item = this.items[i];
     if (!item) return;

@@ -36,6 +36,7 @@ import {
   peekHDRI,
   type LightPreset,
 } from '../environment';
+import { setPointer } from '../pointer';
 import {
   loadProduct,
   applyFinish,
@@ -146,6 +147,8 @@ export class ProductView implements StageView {
   private readonly accentMat: MeshPhysicalMaterial;
   private readonly shadow: Mesh<PlaneGeometry, MeshBasicMaterial>;
   private readonly key = new DirectionalLight(0xffffff, 1.2);
+  /** 會套用 GSAP 動畫的物件 */
+  private readonly tweenTargets: object[];
   private readonly bulbLight = new PointLight(0xffd9a0, 0, 3, 2);
   private readonly transparent: boolean;
   private readonly interactive: boolean;
@@ -200,8 +203,6 @@ export class ProductView implements StageView {
     );
   }
 
-  /** 目前的產品有沒有輔色零件 */
-  hasAccent = true;
   private room: Room | null = null;
   private roomToken = 0;
   private state: ProductState;
@@ -288,6 +289,19 @@ export class ProductView implements StageView {
       el.addEventListener('pointerup', this.onPointerUp);
     }
 
+    this.tweenTargets = [
+      this.camera.position,
+      this.controls.target,
+      this.turntable.position,
+      this.turntable.scale,
+      this.primaryMat,
+      this.accentMat,
+      this.primaryMat.color,
+      this.accentMat.color,
+      this.primaryMat.emissive,
+      this.accentMat.emissive,
+    ];
+
     this.setRoom(this.state.room);
     this.setLight(this.state.light);
   }
@@ -295,10 +309,6 @@ export class ProductView implements StageView {
   /** 載入目前選的產品模型；建構完成後由 createProductView 呼叫一次 */
   load(): void {
     void this.setProduct(this.state.product, false);
-  }
-
-  getState(): ProductState {
-    return { ...this.state };
   }
 
   /** 更新狀態；animate 為 false 或減少動態效果時直接套用 */
@@ -432,7 +442,6 @@ export class ProductView implements StageView {
     this.dirty = true;
     this.model = model;
     this.state.product = id;
-    this.hasAccent = model.accent.length > 0;
 
     // 桌燈附一盞真的點光源，夜間場景特別明顯
     if (id === 'lamp') {
@@ -667,11 +676,7 @@ export class ProductView implements StageView {
 
   private hit(event: PointerEvent): { slot: PartSlot; mesh: Mesh } | null {
     if (!this.model) return null;
-    const rect = this.el.getBoundingClientRect();
-    this.pointer.set(
-      ((event.clientX - rect.left) / rect.width) * 2 - 1,
-      -((event.clientY - rect.top) / rect.height) * 2 + 1,
-    );
+    setPointer(event, this.el, this.pointer);
     this.raycaster.setFromCamera(this.pointer, this.camera);
     const targets: Object3D[] = [...this.model.primary, ...this.model.accent];
     const [first] = this.raycaster.intersectObjects(targets, false);
@@ -806,18 +811,7 @@ export class ProductView implements StageView {
 
   /** 這個視窗的 GSAP 動畫（鏡頭、進場、換色、懸停高亮）是否還在進行 */
   private tweening(): boolean {
-    return [
-      this.camera.position,
-      this.controls.target,
-      this.turntable.position,
-      this.turntable.scale,
-      this.primaryMat,
-      this.accentMat,
-      this.primaryMat.color,
-      this.accentMat.color,
-      this.primaryMat.emissive,
-      this.accentMat.emissive,
-    ].some((t) => gsap.isTweening(t));
+    return this.tweenTargets.some((t) => gsap.isTweening(t));
   }
 
   resize(width: number, height: number): void {
@@ -909,18 +903,7 @@ export class ProductView implements StageView {
     this.el.removeEventListener('pointerleave', this.onPointerLeave);
     this.el.removeEventListener('pointerdown', this.onPointerDown);
     this.el.removeEventListener('pointerup', this.onPointerUp);
-    gsap.killTweensOf([
-      this.camera.position,
-      this.controls.target,
-      this.turntable.position,
-      this.turntable.scale,
-      this.primaryMat,
-      this.accentMat,
-      this.primaryMat.color,
-      this.accentMat.color,
-      this.primaryMat.emissive,
-      this.accentMat.emissive,
-    ]);
+    gsap.killTweensOf(this.tweenTargets);
     this.controls.dispose();
     this.room?.dispose();
     if (this.custom) disposeGeometries(this.custom.root);
