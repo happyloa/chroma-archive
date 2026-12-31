@@ -1,6 +1,7 @@
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
+import { onMotionChange, prefersReducedMotion } from './motion';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -16,9 +17,11 @@ const callbacks = new Set<Callback>();
 export function initTicker(): Lenis {
   if (lenis) return lenis;
 
-  // 減少動態效果時保留原生捲動，不做平滑
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  lenis = new Lenis({ autoRaf: false, smoothWheel: !reduced });
+  // 減少動態效果時保留原生捲動，不做平滑；瀏覽中途切換設定也要跟著改
+  lenis = new Lenis({ autoRaf: false, smoothWheel: !prefersReducedMotion() });
+  onMotionChange((reduced) => {
+    if (lenis) lenis.options.smoothWheel = !reduced;
+  });
   lenis.on('scroll', ScrollTrigger.update);
 
   gsap.ticker.add((time, deltaTime) => {
